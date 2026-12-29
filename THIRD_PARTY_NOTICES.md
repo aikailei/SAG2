@@ -19,7 +19,6 @@ downloaded on demand and are not committed.
 | Name | Source | License | In the repo | Notes |
 | --- | --- | --- | --- | --- |
 | datasets/enterprise_frozen/ (about 10 MB) | see `benchmark_source.json`: HF `Bstwpy/rag-scaling-rebuttal-artifacts` @ `e565526a73f1195e59a4055599f3a9fbe50eb67d`, upstream `onyx-dot-app/EnterpriseRAG-Bench` @ `d36685e273713975ee20299bbf1ab64165575b3c` | upstream EnterpriseRAG-Bench LICENSE (not included here) | yes | offline reproduction needs the same bytes; confirm the right to redistribute these 10 MB before publishing |
-| results/paper/ | see `source.json`: https://github.com/BstWPY/BM25-Wins-at-Scale @ `0626d4f4019c6a04b891b7453dd93a3491999584` | that repository's LICENSE (not included here) | yes | reference results of the paper |
 
 ## Data downloaded on demand, not committed
 

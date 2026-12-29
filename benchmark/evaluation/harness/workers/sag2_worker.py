@@ -122,7 +122,7 @@ class Worker:
             ),
             "max_hops": int(options.get("max_hops", common.MAX_HOPS)),
             "hop2_incoming_cap": int(options.get("hop2_incoming_cap", sag2.HOP2_INCOMING_CAP)),
-            "payload_style": options.get("payload_style", "stateful"),
+            "payload_style": options.get("payload_style", "inline"),
             "instruction_style": options.get("instruction_style", "numbered"),
             "criterion": options.get("criterion", "necessity"),
             "name_extractor": options.get("name_extractor", "regex"),

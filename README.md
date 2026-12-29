@@ -2,7 +2,7 @@
 
 **SAG2: Embedding-Free Multi-Hop Retrieval with BM25 and Decision Models** — companion repository for the paper: code, data instructions and evaluation scripts for every table and figure.
 
-**Paper:** SAG2: Embedding-Free Multi-Hop Retrieval with BM25 and Decision Models ([arXiv:2610.22588](https://arxiv.org/abs/2610.22588))
+**Paper:** SAG2: Embedding-Free Multi-Hop Retrieval with BM25 and Decision Models
 
 **SAG2: embedding-free multi-hop evidence retrieval.** SQLite FTS5, BM25 and a decision model follow **question → passages → terms → new passages** at query time. Dynamic Term Activation and Expansion (DTAE) activates bridge terms from high-scoring seed passages, and Shared-Context Association Scoring (SCAS) rescores candidates against the original question using retrieved evidence as shared context. Indexing builds a local lexical index only: no corpus embeddings and no offline entity extraction.
 
@@ -28,7 +28,7 @@ SAG2/
 ├── README.md                    # this file: overview, quick start, paper → code map
 ├── pyproject.toml / uv.lock / requirements.txt / .env.example
 ├── LICENSE / THIRD_PARTY_NOTICES.md / CITATION.cff
-├── docs/                        # REPRODUCTION.md, DATASETS.md, EXPERIMENTS.md, BASELINES.md, LIMITATIONS.md, MODULES.md
+├── docs/                        # REPRODUCTION.md, DATASETS.md
 ├── sag2/                        # SAG2 core algorithm
 │   ├── retrieval/               # sag2.py (index + search + Jev client), dense / scorer / reranker modules
 │   ├── indexing/                # chunkers, FTS5 rank extension (native/), BGE vocabulary (assets/)
@@ -48,15 +48,11 @@ SAG2/
 │   ├── main_results/            # Table 1 rows (SAG2, BM25, BGE, KiRAG / CIRAG pipeline)
 │   ├── enterprise/              # EnterpriseRAG-Bench index, evaluation, judge, BM25
 │   ├── ablation/                # Table 2 (Jev backend ablation, paper controls)
-│   ├── parameter_sensitivity/   # Table 5 (K / L / M sweep)
+│   ├── parameter_sensitivity/   # Table 5 (H / B / K / L / M sweep)
 │   ├── agentic_sensitivity/     # Table 7 (Agentic SAG2 / IRCoT over five retrieval layers)
 │   ├── scalability/             # Table 6 / Figure 3 (nine-tier scaling driver)
 │   └── efficiency/              # Table 3 (derived)
 ├── configs/                     # frozen paper settings: models.yaml, retrieval.yaml, evaluation.yaml
-├── results/                     # paper reference data and aggregation
-│   ├── paper/                   # frozen reference results (canonical_matrix.csv, ..., request_caps.json)
-│   ├── aggregate.py             # per-tier statistics and cost tables (Table 6 / Figure 3)
-│   └── plot.py                  # scaling figures
 ├── scripts/                     # thin entry points: prepare_data.py, build_index.py, run_experiment.py, reproduce.py
 ├── tests/                       # pytest suite
 └── output/ .cache/              # run artifacts and indexes (gitignored)
@@ -67,28 +63,27 @@ Modules are imported by bare name (`import sag2`, `from harness.config import ..
 
 ## Paper results → code map
 
-Each table and figure in the paper maps to a directory under `experiments/` (or `benchmark/`, `results/`),
+Each table and figure in the paper maps to a directory under `experiments/` (or `benchmark/`),
 a configuration file, and an output path written by the run. `output/` paths are created at runtime and are
 not committed. Full command lines, data manifests, comparison calibers and cost accounting are in
-[docs/REPRODUCTION.md](docs/REPRODUCTION.md); the entry-point catalog is in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+[docs/REPRODUCTION.md](docs/REPRODUCTION.md).
 
 | Paper result | Code | Config | Result |
 |---|---|---|---|
 | Table 1 — SAG2 / BM25 rows | `experiments/main_results/run_sag2_benchmark.py` (retrieval), `benchmark/evaluation/run_sag2_postprocess.py` (reader EM/F1, bootstrap) | CLI defaults (see [Implementation Details](#implementation-details)); `.env.example` | `output/sag2/<run>/<dataset>/metrics.json`; `reader/<method>/metrics.json`; `postprocess_statistics.json` |
 | Table 1 — BGE-Large-EN-v1.5 row | `experiments/main_results/bge_es_retrieval.py` | same `.env` (`EMBEDDING_*`), Elasticsearch | `output/sag2/main-table-bge-es/<dataset>/metrics.json` |
 | Table 1 — KiRAG / CIRAG rows | `experiments/main_results/run_pipeline.py` (`baselines/adapters/kirag/`, `baselines/adapters/cirag/`) | `baselines/configs/pipeline.yaml` | `output/main_table_baselines/<dataset>/state.sqlite3` → `summary.json` / `summary.csv` |
-| Table 2 — ablation | `experiments/main_results/run_sag2_benchmark.py` (component flags), `experiments/ablation/run_jev_backend_ablation.py` (Jev backend), `experiments/ablation/run_paper_controls.py` (controls) | CLI flags; `results/paper/request_caps.json` | `output/sag2/<variant>/<dataset>/metrics.json`; `output/paper-controls/<variant>/` |
+| Table 2 — ablation | `experiments/main_results/run_sag2_benchmark.py` (component flags), `experiments/ablation/run_jev_backend_ablation.py` (Jev backend), `experiments/ablation/run_paper_controls.py` (controls) | CLI flags; `experiments/ablation/request_caps.json` | `output/sag2/<variant>/<dataset>/metrics.json`; `output/paper-controls/<variant>/` |
 | Table 3 — efficiency (SAG2 row) | derived, no dedicated script: `metrics.json` + `.cache/musique/*.sqlite` | cost formula in [docs/REPRODUCTION.md](docs/REPRODUCTION.md) §5 | `metrics.json` fields `requests`, `judgments`, `input_tokens`, `output_tokens`, `mean_query_ms` |
 | Table 4 — default settings | not a result table | `configs/retrieval.yaml`, [Implementation Details](#implementation-details), `sag2/retrieval/sag2.py` | — |
-| Table 5 — K / L / M parameter sensitivity | `experiments/parameter_sensitivity/run_sensitivity.py`, `summarize.py` | `experiments/parameter_sensitivity/configs/*.yaml` (14 cells) | `output/parameter_sensitivity/<cell>/`, `summary.json` / `summary.csv` |
-| Table 6 + Figure 3 — EnterpriseRAG-Bench nine tiers | `experiments/enterprise/prepare_enterprise_corpus.py` → `experiments/scalability/run_enterprise_scaling.py` → `results/aggregate.py`, `results/plot.py`; `experiments/enterprise/enterprise_combined_judge.py`; `experiments/enterprise/enterprise_paper_bm25.py` | `datasets/enterprise_frozen/` (tier manifests, `tier_sizes.json`, `reference_checks.json`) | `output/enterprise-wang/tiers/<N>/`; frozen reference `results/paper/` |
+| Table 5 — H / B / K / L / M parameter sensitivity | `experiments/parameter_sensitivity/run_sensitivity.py`, `summarize.py` | `experiments/parameter_sensitivity/configs/*.yaml` (19 cells) | `output/parameter_sensitivity/<cell>/`, `summary.json` / `summary.csv` |
+| Table 6 + Figure 3 — EnterpriseRAG-Bench nine tiers | `experiments/enterprise/prepare_enterprise_corpus.py` → `experiments/scalability/run_enterprise_scaling.py`; `experiments/enterprise/enterprise_combined_judge.py`; `experiments/enterprise/enterprise_paper_bm25.py` | `datasets/enterprise_frozen/` (tier manifests, `tier_sizes.json`, `reference_checks.json`) | `output/enterprise-wang/tiers/<N>/` |
 | Table 7 — Agentic SAG2 / IRCoT over five retrieval layers | `experiments/agentic_sensitivity/run_experiment.py` (`agentic_sag2.py`, `agents/`, `backends/`) | `experiments/agentic_sensitivity/config/cells.json`, `config/hyperparams.json` | `output/agentic_sensitivity/<run>/summary.json`, `table.csv` / `.xlsx` / `.md` |
-| Table 11 — scoring models | `experiments/main_results/run_sag2_benchmark.py --scorer embedding\|qwen-chat\|qwen-rank`, `--mode local --reranker qwen\|jina`; `sag2/retrieval/{embedding_scorer,qwen_chat_scorer,local_reranker}.py` | CLI flags | `metrics.json` per scorer under `output/sag2/<run>/` |
-| Tables 8, 9, 10, 12, 13 — analyses | computed from the main-run / agentic `details.jsonl`; no dedicated script | — | `details.jsonl` of the corresponding run |
+| Table 10 — scoring models | `experiments/main_results/run_sag2_benchmark.py --scorer embedding\|qwen-chat\|qwen-rank`, `--mode local --reranker qwen\|jina`; `sag2/retrieval/{embedding_scorer,qwen_chat_scorer,local_reranker}.py` | CLI flags | `metrics.json` per scorer under `output/sag2/<run>/` |
+| Tables 8, 9, 11, 12 — analyses | computed from the main-run / agentic `details.jsonl`; no dedicated script | — | `details.jsonl` of the corresponding run |
 
-Rows marked *cited* in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) (the other Table 1 baselines, the other
-Table 3 and Table 6 systems) are not recomputed here. Third-party adapters and their pinned upstream
-versions are listed in [baselines/README.md](baselines/README.md) and `baselines/versions.yaml`.
+Adapters and their pinned upstream versions are listed in [baselines/README.md](baselines/README.md)
+and `baselines/versions.yaml`.
 
 ## Quick Start
 
@@ -114,7 +109,7 @@ Set these values in `.env`:
 
 ```dotenv
 OPENROUTER_API_KEY=your_api_key
-JEV_BASE_URL=https://openrouter.ai/api/alpha/decisions
+JEV_BASE_URL=
 JEV_MODEL=typesafe/jev-1.16
 ```
 
@@ -180,7 +175,7 @@ The Reader endpoint comes from `SEARCH_LLM_*` (then `READER_*` and `OPENAI_*`) i
 
 SAG2 was evaluated on **1,000 questions each** from MuSiQue, 2WikiMultiHopQA and HotpotQA, and on **293 questions** from NarrativeQA. NarrativeQA has no annotated supporting passages, so it is scored by reader EM/F1 only. R@k is the mean fraction of gold supporting passages retrieved among the top k distinct passages. EM and F1 are downstream QA scores with one shared reader (Qwen3.6-35B-A3B-FP8) across all methods.
 
-Values are percentages; bold and underlined scores denote the best and second-best results, respectively. GraphRAG does not report passage recall and is marked with a dash. † marks significant gains over a separate run of SAG (Holm-adjusted p < 0.05).
+Values are percentages; bold and underlined scores denote the best and second-best results, respectively. GraphRAG does not report passage recall and is marked with a dash. ‡ marks a statistically significant difference from SAG on the given metric (p < 0.05).
 
 | Method | MuSiQue R@5 | R@10 | EM | F1 | 2WikiMultiHopQA R@5 | R@10 | EM | F1 | HotpotQA R@5 | R@10 | EM | F1 | NarrativeQA EM | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -198,7 +193,7 @@ Values are percentages; bold and underlined scores denote the best and second-be
 | IRCoT | 55.32 | 73.17 | 32.00 | 40.97 | 72.00 | 92.92 | 57.80 | 63.15 | 89.00 | 96.20 | 60.40 | 73.14 | 6.48 | 20.70 |
 | KiRAG | 73.76 | 80.09 | 46.80 | 57.00 | <u>95.25</u> | <u>96.62</u> | **72.80** | **80.52** | 95.85 | 97.15 | 66.40 | 79.57 | 8.19 | 24.99 |
 | CIRAG | 58.31 | 64.38 | 35.00 | 44.78 | 73.32 | 75.88 | 57.90 | 63.71 | 91.65 | 94.30 | 62.00 | 74.59 | 7.17 | 23.21 |
-| **SAG2 (ours)** | **85.45**† | **89.04**† | **53.30** | **64.40** | **97.42**† | **97.47**† | <u>72.40</u> | <u>79.97</u> | **98.90**† | **99.05**† | <u>67.20</u> | **80.02** | **12.97** | **34.76** |
+| **SAG2 (ours)** | **85.45**‡ | **89.04**‡ | **53.30** | **64.40** | **97.42**‡ | **97.47**‡ | <u>72.40</u> | <u>79.97</u> | **98.90**‡ | **99.05**‡ | <u>67.20</u> | **80.02** | **12.97** | **34.76** |
 
 ### Table 2 — Ablations on MuSiQue
 
@@ -208,7 +203,7 @@ Ablations on the same 1,000 MuSiQue questions as the main experiment. AE@10 (All
 |---|---:|---:|---:|
 | *(a) Choice of retriever* | | | |
 | BM25 | 54.50‡ | 17.50 | 0 |
-| BGE | 65.93‡ | 34.80 | 0 |
+| BGE | 64.08‡ | 34.80 | 0 |
 | SAG2 (BGE) | 91.28‡ | 78.30 | 328,800 |
 | *(b) Ablations and controls* | | | |
 | w/o expansion | 69.34‡ | 37.60 | 99,925 |
@@ -240,117 +235,117 @@ Of the 108.66 million tokens processed by JEV across 1,000 questions, only the 1
 
 ### Table 6 — EnterpriseRAG-Bench
 
-EnterpriseRAG-Bench uses 500 questions (470 with reference documents) over nine nested corpus sizes from 1,144 to 511,959 source documents. Each tier is indexed separately (1,200 o200k-token chunks, 100-token overlap) and queried with all 500 questions. R@5 and R@10 are document-level recall on the 470 labeled questions; Combined is the official combined score on the 500 questions. Costs in USD cover one index build and 500 queries; answer generation is excluded except for the File-System Agent.
+EnterpriseRAG-Bench uses 500 questions (470 with reference documents) over nine nested corpus sizes from 1,144 to 511,959 source documents. Each tier is indexed separately (1,200 o200k-token chunks, 100-token overlap) and queried with all 500 questions. R@5 and R@10 are document-level recall on the 470 labeled questions; Combined is the official combined score on the 500 questions, judged with DeepSeek-V4.1-Flash-1017 using the official prompts. Cost in USD covers one index build and 500 queries, excluding embeddings and the reader.
 
 Bold marks the best score at each size.
 
 **1,144 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **96.69** | **98.71** | **74.37** | 3.33 | 0 | 0 | 11.62 | 11.62 |
-| BM25 | 90.26 | 93.59 | 72.07 | 0.24 | 0 | 0 | 0 | 0 |
-| DenseRAG | 83.59 | 88.59 | 65.81 | 42 | 0.075 | 0 | 0 | 0.08 |
-| HippoRAG 2 | 81.72 | 88.17 | 49.58 | 2,295 | 0.075 | 3.281 | 0 | 3.36 |
-| LightRAG | 71.63 | 73.63 | 59.17 | 46,173 | 0.075 | 25.0406 | 0.1106 | 25.23 |
-| LinearRAG | 72.42 | 84.28 | 50.75 | 1,865 | 0.075 | 0 | 0 | 0.08 |
-| MS-GraphRAG | 53.10 | 53.53 | 38.27 | 17,940 | 0.3829 | 22.089 | 0 | 22.47 |
-| FS-Agent§ | 63.99 | 63.99 | 55.14 | 12.4 | 0 | 0 | 20.803 | 20.80 |
-| HGRAG | 84.64 | 88.98 | 63.54 | 390.2 | 0.08 | 1.009 | 0.031 | 1.12 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **96.69** | **98.71** | **74.37** | 3.33 | 0 | 11.62 | 11.62 |
+| BM25 | 90.26 | 93.59 | 72.07 | 0.24 | 0 | 0 | 0.00 |
+| DenseRAG | 83.59 | 88.59 | 65.81 | 42 | 0 | 0 | 0.00 |
+| HippoRAG 2 | 81.72 | 88.17 | 49.58 | 2,295 | 3.281 | 0.313 | 3.59 |
+| LightRAG | 71.63 | 73.63 | 59.17 | 46,173 | 25.0406 | 0.1106 | 25.15 |
+| LinearRAG | 72.42 | 84.28 | 50.75 | 1,865 | 0 | 0 | 0.00 |
+| MS-GraphRAG | 53.10 | 53.53 | 38.27 | 17,940 | 22.089 | 0 | 22.09 |
+| FS-Agent§ | 63.99 | 63.99 | 55.14 | 12.4 | 0 | 20.803 | 20.80 |
+| HGRAG | 84.64 | 88.98 | 63.54 | 390.2 | 1.009 | 0.031 | 1.04 |
 
 **2,254 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **96.19** | **98.12** | **73.73** | 4.3 | 0 | 0 | 11.52 | 11.52 |
-| BM25 | 87.05 | 92.93 | 70.50 | 0.43 | 0 | 0 | 0 | 0 |
-| DenseRAG | 80.70 | 86.13 | 64.35 | 99 | 0.131 | 0 | 0 | 0.13 |
-| HippoRAG 2 | 77.81 | 83.97 | 47.61 | 4,214 | 0.131 | 6.093 | 0 | 6.22 |
-| LightRAG | 68.95 | 71.22 | 64.89 | 89,020 | 0.131 | 48.6168 | 0.111 | 48.86 |
-| LinearRAG | 68.14 | 80.78 | 48.61 | 3,436 | 0.131 | 0 | 0 | 0.13 |
-| MS-GraphRAG | 59.22 | 61.05 | 42.35 | 28,516 | 0.6527 | 36.882 | 0 | 37.53 |
-| FS-Agent§ | 62.80 | 62.80 | 54.70 | 12.5 | 0 | 0 | 23.677 | 23.68 |
-| HGRAG | 82.65 | 86.64 | 59.61 | 715.1 | 0.14 | 1.839 | 0.032 | 2.01 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **96.19** | **98.12** | **73.73** | 4.3 | 0 | 11.52 | 11.52 |
+| BM25 | 87.05 | 92.93 | 70.50 | 0.43 | 0 | 0 | 0.00 |
+| DenseRAG | 80.70 | 86.13 | 64.35 | 99 | 0 | 0 | 0.00 |
+| HippoRAG 2 | 77.81 | 83.97 | 47.61 | 4,214 | 6.093 | 0.314 | 6.41 |
+| LightRAG | 68.95 | 71.22 | 64.89 | 89,020 | 48.6168 | 0.111 | 48.73 |
+| LinearRAG | 68.14 | 80.78 | 48.61 | 3,436 | 0 | 0 | 0.00 |
+| MS-GraphRAG | 59.22 | 61.05 | 42.35 | 28,516 | 36.882 | 0 | 36.88 |
+| FS-Agent§ | 62.80 | 62.80 | 54.70 | 12.5 | 0 | 23.677 | 23.68 |
+| HGRAG | 82.65 | 86.64 | 59.61 | 715.1 | 1.839 | 0.032 | 1.87 |
 
 **6,980 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **95.72** | **97.62** | **74.51** | 9.3 | 0 | 0 | 11.31 | 11.31 |
-| BM25 | 84.60 | 89.18 | 67.27 | 1 | 0 | 0 | 0 | 0 |
-| DenseRAG | 75.93 | 81.74 | 61.52 | 271 | 0.371 | 0 | 0 | 0.37 |
-| HippoRAG 2 | 72.73 | 78.41 | 46.12 | 12,175 | 0.371 | 18.132 | 0 | 18.50 |
-| LightRAG | 61.63 | 64.61 | 59.42 | 339,195 | 0.371 | 165.3603 | 0.111 | 165.84 |
-| LinearRAG | 60.03 | 73.20 | 45.91 | 9,928 | 0.371 | 0 | 0 | 0.37 |
-| MS-GraphRAG | 47.32 | 49.41 | 34.87 | 72,019 | 1.6152 | 96.899 | 0 | 98.51 |
-| FS-Agent§ | 56.23 | 56.23 | 48.96 | 12.9 | 0 | 0 | 28.54 | 28.54 |
-| HGRAG | 77.84 | 82.17 | 56.32 | 1,560 | 0.396 | 5.328 | 0.032 | 5.76 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **95.72** | **97.62** | **74.51** | 9.3 | 0 | 11.31 | 11.31 |
+| BM25 | 84.60 | 89.18 | 67.27 | 1 | 0 | 0 | 0.00 |
+| DenseRAG | 75.93 | 81.74 | 61.52 | 271 | 0 | 0 | 0.00 |
+| HippoRAG 2 | 72.73 | 78.41 | 46.12 | 12,175 | 18.132 | 0.313 | 18.45 |
+| LightRAG | 61.63 | 64.61 | 59.42 | 339,195 | 165.3603 | 0.111 | 165.47 |
+| LinearRAG | 60.03 | 73.20 | 45.91 | 9,928 | 0 | 0 | 0.00 |
+| MS-GraphRAG | 47.32 | 49.41 | 34.87 | 72,019 | 96.899 | 0 | 96.90 |
+| FS-Agent§ | 56.23 | 56.23 | 48.96 | 12.9 | 0 | 28.54 | 28.54 |
+| HGRAG | 77.84 | 82.17 | 56.32 | 1,560 | 5.328 | 0.032 | 5.36 |
 
 **21,614 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **93.48** | **95.48** | **72.60** | 23.9 | 0 | 0 | 11.28 | 11.28 |
-| BM25 | 79.85 | 86.00 | 64.05 | 4 | 0 | 0 | 0 | 0 |
-| DenseRAG | 67.79 | 74.89 | 54.96 | 644 | 1.119 | 0 | 0 | 1.12 |
-| HippoRAG 2 | 63.33 | 71.77 | 40.43 | 36,781 | 1.119 | 55.62 | 0 | 56.74 |
-| LinearRAG | 51.82 | 65.22 | 41.79 | 29,992 | 1.119 | 0 | 0 | 1.12 |
-| FS-Agent§ | 47.87 | 47.87 | 42.72 | 14.7 | 0 | 0 | 40.471 | 40.47 |
-| HGRAG | 69.30 | 76.72 | 51.91 | 5,444.4 | 1.186 | 16.217 | 0.032 | 17.44 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **93.48** | **95.48** | **72.60** | 23.9 | 0 | 11.28 | 11.28 |
+| BM25 | 79.85 | 86.00 | 64.05 | 4 | 0 | 0 | 0.00 |
+| DenseRAG | 67.79 | 74.89 | 54.96 | 644 | 0 | 0 | 0.00 |
+| HippoRAG 2 | 63.33 | 71.77 | 40.43 | 36,781 | 55.62 | 0.315 | 55.94 |
+| LinearRAG | 51.82 | 65.22 | 41.79 | 29,992 | 0 | 0 | 0.00 |
+| FS-Agent§ | 47.87 | 47.87 | 42.72 | 14.7 | 0 | 40.471 | 40.47 |
+| HGRAG | 69.30 | 76.72 | 51.91 | 5,444.4 | 16.217 | 0.032 | 16.25 |
 
 **42,587 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **92.89** | **94.62** | **72.20** | 44 | 0 | 0 | 11.27 | 11.27 |
-| BM25 | 76.09 | 82.37 | 60.86 | 7 | 0 | 0 | 0 | 0 |
-| DenseRAG | 63.26 | 70.81 | 52.41 | 1,272 | 2.187 | 0 | 0 | 2.19 |
-| HippoRAG 2 | 61.93 | 67.01 | 38.39 | 72,003 | 2.187 | 108.126 | 0 | 110.31 |
-| LinearRAG | 48.02 | 58.73 | 37.82 | 58,712 | 2.187 | 0 | 0 | 2.19 |
-| FS-Agent§ | 42.21 | 42.21 | 38.80 | 17.5 | 0 | 0 | 45.074 | 45.07 |
-| HGRAG | 65.34 | 72.07 | 48.04 | 7,616.1 | 2.31 | 31.832 | 0.033 | 34.18 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **92.89** | **94.62** | **72.20** | 44 | 0 | 11.27 | 11.27 |
+| BM25 | 76.09 | 82.37 | 60.86 | 7 | 0 | 0 | 0.00 |
+| DenseRAG | 63.26 | 70.81 | 52.41 | 1,272 | 0 | 0 | 0.00 |
+| HippoRAG 2 | 61.93 | 67.01 | 38.39 | 72,003 | 108.126 | 0.315 | 108.44 |
+| LinearRAG | 48.02 | 58.73 | 37.82 | 58,712 | 0 | 0 | 0.00 |
+| FS-Agent§ | 42.21 | 42.21 | 38.80 | 17.5 | 0 | 45.074 | 45.07 |
+| HGRAG | 65.34 | 72.07 | 48.04 | 7,616.1 | 31.832 | 0.033 | 31.87 |
 
 **66,932 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **90.70** | **92.92** | **70.31** | 69.4 | 0 | 0 | 11.29 | 11.29 |
-| BM25 | 74.00 | 80.15 | 59.11 | 12 | 0 | 0 | 0 | 0 |
-| DenseRAG | 60.67 | 66.71 | 49.57 | 1,986 | 3.428 | 0 | 0 | 3.43 |
-| LinearRAG | 44.98 | 55.46 | 34.60 | 92,083 | 3.428 | 0 | 0 | 3.43 |
-| FS-Agent§ | 43.89 | 43.89 | 38.98 | 20.4 | 0 | 0 | 51.409 | 51.41 |
-| HGRAG | 62.07 | 67.61 | 45.35 | 11,730.9 | 3.613 | 49.964 | 0.032 | 53.61 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **90.70** | **92.92** | **70.31** | 69.4 | 0 | 11.29 | 11.29 |
+| BM25 | 74.00 | 80.15 | 59.11 | 12 | 0 | 0 | 0.00 |
+| DenseRAG | 60.67 | 66.71 | 49.57 | 1,986 | 0 | 0 | 0.00 |
+| LinearRAG | 44.98 | 55.46 | 34.60 | 92,083 | 0 | 0 | 0.00 |
+| FS-Agent§ | 43.89 | 43.89 | 38.98 | 20.4 | 0 | 51.409 | 51.41 |
+| HGRAG | 62.07 | 67.61 | 45.35 | 11,730.9 | 49.964 | 0.032 | 50.00 |
 
 **131,876 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **89.62** | **91.67** | **68.87** | 135.9 | 0 | 0 | 11.33 | 11.33 |
-| BM25 | 70.52 | 75.56 | 55.14 | 23 | 0 | 0 | 0 | 0 |
-| DenseRAG | 56.36 | 63.44 | 46.80 | 4,396 | 6.744 | 0 | 0 | 6.74 |
-| LinearRAG | 40.39 | 51.83 | 32.32 | 181,142 | 6.744 | 0 | 0 | 6.74 |
-| FS-Agent§ | 36.38 | 36.38 | 33.07 | 28.6 | 0 | 0 | 56.721 | 56.72 |
-| HGRAG | 57.55 | 63.49 | 42.01 | 25,497 | 7.084 | 98.411 | 0.031 | 105.53 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **89.62** | **91.67** | **68.87** | 135.9 | 0 | 11.33 | 11.33 |
+| BM25 | 70.52 | 75.56 | 55.14 | 23 | 0 | 0 | 0.00 |
+| DenseRAG | 56.36 | 63.44 | 46.80 | 4,396 | 0 | 0 | 0.00 |
+| LinearRAG | 40.39 | 51.83 | 32.32 | 181,142 | 0 | 0 | 0.00 |
+| FS-Agent§ | 36.38 | 36.38 | 33.07 | 28.6 | 0 | 56.721 | 56.72 |
+| HGRAG | 57.55 | 63.49 | 42.01 | 25,497 | 98.411 | 0.031 | 98.44 |
 
 **259,837 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **85.64** | **87.65** | **64.42** | 269.2 | 0 | 0 | 11.41 | 11.41 |
-| BM25 | 66.00 | 71.76 | 52.96 | 45 | 0 | 0 | 0 | 0 |
-| DenseRAG | 49.02 | 56.54 | 40.84 | 8,806 | 13.288 | 0 | 0 | 13.29 |
-| FS-Agent§ | 32.13 | 32.13 | 28.90 | 44.8 | 0 | 0 | 61.348 | 61.35 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **85.64** | **87.65** | **64.42** | 269.2 | 0 | 11.41 | 11.41 |
+| BM25 | 66.00 | 71.76 | 52.96 | 45 | 0 | 0 | 0.00 |
+| DenseRAG | 49.02 | 56.54 | 40.84 | 8,806 | 0 | 0 | 0.00 |
+| FS-Agent§ | 32.13 | 32.13 | 28.90 | 44.8 | 0 | 61.348 | 61.35 |
 
 **511,959 source documents**
 
-| Method | R@5 | R@10 | Combined | Build (s) | Embed. ($) | Index LLM ($) | Retrieval ($) | Total ($) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **SAG2** | **83.15** | **84.91** | **61.38** | 534.39 | 0 | 0 | 11.45 | 11.45 |
-| BM25 | 62.40 | 68.19 | 49.45 | 98 | 0 | 0 | 0 | 0 |
-| DenseRAG | 44.96 | 49.93 | 37.06 | 15,251 | 26.184 | 0 | 0 | 26.18 |
-| FS-Agent§ | 31.08 | 31.08 | 28.28 | 76.6 | 0 | 0 | 65.046 | 65.05 |
+| Method | R@5 | R@10 | Combined | Build (s) | Cost: Index ($) | Cost: Retrieval ($) | Cost: Total ($) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SAG2** | **83.15** | **84.91** | **61.38** | 534.39 | 0 | 11.45 | 11.45 |
+| BM25 | 62.40 | 68.19 | 49.45 | 98 | 0 | 0 | 0.00 |
+| DenseRAG | 44.96 | 49.93 | 37.06 | 15,251 | 0 | 0 | 0.00 |
+| FS-Agent§ | 31.08 | 31.08 | 28.28 | 76.6 | 0 | 65.046 | 65.05 |
 
-§ For the File-System Agent, both recall columns cover all documents read, and Retrieval includes answer generation; this is the only retrieval charge in the table that does so. SAG2 attains the highest document-level R@5 and the highest combined score at every size. This repository reproduces the SAG2 and BM25 rows; the other systems are cited (see [docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+For the File-System Agent, both recall columns cover all documents read, and Retrieval includes answer generation; this is the only retrieval charge in the table that does so. For SAG2, we count only JEV 1.16 inputs ($0.042 per million tokens). BM25, DenseRAG, and LinearRAG incur no charges. MS-GraphRAG incurs only indexing costs. LightRAG and HGRAG also incur costs for extracting query keywords and question entities, respectively. HippoRAG 2 additionally incurs costs for filtering candidate facts at retrieval. Build (s) estimates indexing time from scratch, excluding retrieval and generation. SAG2 attains the highest document-level R@5 and the highest combined score at every size. This repository reproduces the SAG2 and BM25 rows.
 
 ### Table 7 — Agentic SAG2 and IRCoT over five retrieval layers
 
@@ -371,9 +366,39 @@ Agentic SAG2 and IRCoT on the same 1,000 MuSiQue questions, over five retrieval 
 
 ### Additional analyses
 
-- **Table 5 — parameter sensitivity (K / L / M).** `experiments/parameter_sensitivity/` sweeps K (seed passages per expansion), L (bridge terms per expansion) and M (`--hop2-incoming-cap`, new passages admitted to the final rescoring pool) on MuSiQue around K = 10, L = 20, M = 20. The paper's sweep was run with an earlier configuration that also protected the first five BM25 passages (F = 5) across rounds and reports a reference R@10 of 89.23%; that protection has been removed from this code (Algorithm 1 has no protected passages), so a rerun of the sweep corresponds to F = 0.
-- **Table 11 — scoring models.** Appendix G.3 replaces Jev with other decision models, rerankers, embedding similarities and a generative model. `--scorer embedding`, `--scorer qwen-chat`, `--scorer qwen-rank` and `--mode local` cover the non-Jev scorers. Only the Jev row comes from the main/ablation runs; per-row provenance is the paper's.
-- **Tables 8, 9, 10, 12 and 13 — analyses.** Retrieval calls per question (Table 8), single-seed trials by JEV score (Table 9), bridge-term document frequency (Table 10), recall by hop count (Table 12) and the error analysis (Table 13) are analyses of the main MuSiQue run and the agentic runs; no dedicated summary script is shipped.
+- **Table 5 — parameter sensitivity (H / B / K / L / M).** `experiments/parameter_sensitivity/` sweeps the expansion rounds H (`--max-hops`), the candidate budget B (`--candidate-k`), the seeds per expansion K (`--seed-k`), the bridge terms per expansion L (`--expansion-term-limit`) and the new passages admitted from round 2 M (`--hop2-incoming-cap`) on MuSiQue around the default H = 2, B = 100, K = 10, L = 20, M = 20 (19 cells; `h_*`, `b_*`, `k_*`, `l_*`, `m_*`).
+
+| Configuration | R@10 | Judgments |
+|---|---:|---:|
+| **SAG2, H = 2 (B = 100)** | **89.04** | **327,340** |
+| *Expansion rounds, B = 100* | | |
+| H = 3 | 87.59 | 458,622 |
+| H = 4 | 87.66 | 597,452 |
+| *Candidate budget, H = 2* | | |
+| B = 20 | 79.17 | 91,294 |
+| B = 50 | 84.96 | 182,567 |
+| B = 150 | 87.33 | 474,256 |
+| *Seeds per expansion* | | |
+| K = 1 | 90.05 | 309,659 |
+| K = 5 | 90.12 | 317,364 |
+| K = 15 | 88.60 | 342,116 |
+| K = 20 | 88.39 | 355,711 |
+| *Bridge terms per expansion* | | |
+| L = 1 | 77.12 | 128,677 |
+| L = 5 | 84.98 | 233,908 |
+| L = 10 | 87.63 | 300,241 |
+| L = 15 | 88.81 | 321,982 |
+| L = 25 | 89.76 | 330,500 |
+| L = 30 | 89.62 | 331,141 |
+| *New passages admitted from round 2* | | |
+| M = 5 | 88.86 | 328,843 |
+| M = 15 | 89.56 | 329,056 |
+| M = 30 | 89.69 | 328,435 |
+
+The paper notes that the K = 1, 15 and 20 runs each logged one failure.
+
+- **Table 10 — scoring models.** Appendix G.3 replaces JEV 1.16 with other decision models, rerankers, embedding similarities and a generative model. `--scorer embedding`, `--scorer qwen-chat`, `--scorer qwen-rank` and `--mode local` cover the non-JEV scorers. Only the JEV 1.16 row (85.45 / 89.04 / 73.40) comes from the main run; per-row provenance is the paper's.
+- **Tables 8, 9, 11 and 12 — analyses.** Single-seed trials by JEV score (Table 8), bridge-term document frequency (Table 9), recall by hop count (Table 11) and the error analysis (Table 12) are analyses of the main MuSiQue run; no dedicated summary script is shipped.
 
 ## Method
 
@@ -416,7 +441,7 @@ uv run python experiments/enterprise/run_enterprise.py \
   --output-dir output/enterprise/evaluation --concurrency 10
 ```
 
-The nine-tier scaling runs use the `wang-o200k-1200-100` chunk policy (1,200 o200k-token chunks, 100-token overlap): `experiments/enterprise/prepare_enterprise_corpus.py` → `experiments/scalability/run_enterprise_scaling.py` → `results/aggregate.py` / `results/plot.py`. The answer-generation and judge step is `experiments/enterprise/enterprise_combined_judge.py`; `experiments/enterprise/enterprise_paper_bm25.py` reproduces the BM25 baseline. `datasets/enterprise_frozen/` holds the frozen tier manifests and reference checks; `results/paper/` holds the frozen reference results.
+The nine-tier scaling runs use the `wang-o200k-1200-100` chunk policy (1,200 o200k-token chunks, 100-token overlap): `experiments/enterprise/prepare_enterprise_corpus.py` → `experiments/scalability/run_enterprise_scaling.py`. The answer-generation and judge step is `experiments/enterprise/enterprise_combined_judge.py`; `experiments/enterprise/enterprise_paper_bm25.py` reproduces the BM25 baseline. `datasets/enterprise_frozen/` holds the frozen tier manifests and reference checks.
 
 ## Retrieval Configuration
 
@@ -439,7 +464,7 @@ The nine-tier scaling runs use the `wang-o200k-1200-100` chunk policy (1,200 o20
 | `--chunk-chars` | `1200` | Chunk target for the sentence chunker (UTF-16 units) |
 | `--scorer` | `jev` | `jev`, `embedding`, `qwen-chat` or `qwen-rank` |
 | `--first-stage` / `--expansion-retrieval` | `bm25` | `dense` replaces BM25 with embedding + Elasticsearch kNN for the initial round or the expansion rounds |
-| `--jev-payload-style` | `stateful` | `stateful` puts candidates in the request state; `inline` writes passages into each instruction |
+| `--jev-payload-style` | `inline` | `inline` writes the candidate passage into each instruction (the paper's setting); `stateful` puts candidates in the request state (`sag2/retrieval/sag2.py` library default) |
 | `--jev-criterion` | `necessity` | `necessity`, `relevance` or `no_entity_constraint` |
 | `--hop2-no-rescore-history` | Off | Final round scores only new passages |
 | `--hop2-no-score-context` | Off | Final-round evidence omits tentative scores |
@@ -502,6 +527,7 @@ Plain SAG2 resumes completed questions. Agentic and local modes also reuse succe
 - **Tokenization:** Unicode NFKC normalization, lowercasing and stopword removal after tokenization; jieba in search mode preserves connected forms such as `half-ounce` and `A.H.G.` and also indexes their components. Tokens are indexed with the SQLite FTS5 `unicode61` tokenizer; the initial query joins up to 80 distinct question tokens with OR.
 - **Term extraction:** consecutive capitalized words within a sentence form one multiword term; a multiword term matches only when the whole normalized phrase occurs contiguously in one field.
 - **Decision instruction:** the DM decides whether the candidate itself is necessary evidence in a fully supported answer chain for the original question; the shared context is used only to connect facts. The exact instruction is in `sag2/retrieval/sag2.py`.
+- **Payload style:** the paper's runs send each candidate as an `inline` request (candidate title and text inside the candidate's own instructions, shared context in `state`); `--jev-payload-style` therefore defaults to `inline`. `sag2/retrieval/sag2.py` keeps `stateful` as its library-level default.
 - **Chunking:** the four QA datasets use the `one-passage` policy (each source passage is one unit, as in the paper). The sentence chunker (`desktop-sentences-v1`, target 1,200 UTF-16 units) is used for other corpora; EnterpriseRAG-Bench uses `wang-o200k-1200-100`.
 - **Evaluation:** R@k is the mean fraction of gold evidence recovered in the top k distinct passages; AE@10 is the fraction of questions with all evidence recovered. EM/F1 follow the shared reader protocol in `benchmark/evaluation/run_sag2_postprocess.py`.
 
@@ -511,10 +537,6 @@ Plain SAG2 resumes completed questions. Agentic and local modes also reuse succe
 |---|---|
 | [docs/REPRODUCTION.md](docs/REPRODUCTION.md) | Paper table/figure → source, data, command, output; environment, models, comparison calibers, cost accounting, verification |
 | [docs/DATASETS.md](docs/DATASETS.md) | Dataset provenance, licenses, fixed question-ID lists and checksums, preprocessing rules |
-| [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Every experiment directory: entry points, configs, outputs |
-| [docs/BASELINES.md](docs/BASELINES.md) | Third-party adapters, pinned upstream versions, how to check out upstream code |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Cited-only results, adapter requirements, differences from the paper |
-| [docs/MODULES.md](docs/MODULES.md) | Catalog of every module in `sag2/`, `benchmark/`, `experiments/`, `results/` |
 | [baselines/README.md](baselines/README.md) | Third-party adapters and how to obtain the upstream code |
 | [configs/](configs/) | Frozen paper settings: `models.yaml`, `retrieval.yaml`, `evaluation.yaml` |
 
@@ -525,7 +547,7 @@ uv run ruff check
 uv run pytest -q
 ```
 
-`docs/MODULES.md` documents each module; `tests/` covers tokenization, chunking, retrieval, scoring backends, agentic loops and the post-processing statistics.
+`tests/` covers tokenization, chunking, retrieval, scoring backends, agentic loops and the post-processing statistics.
 
 ## License
 

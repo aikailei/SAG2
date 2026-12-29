@@ -25,11 +25,11 @@ PAPER_RESULTS = [
     ("Table 1 KiRAG / CIRAG rows", "experiments/main_results/run_pipeline.py (baselines/configs/pipeline.yaml)"),
     ("Table 2 ablation", "experiments/main_results/run_sag2_benchmark.py flags + experiments/ablation/run_jev_backend_ablation.py + run_paper_controls.py"),
     ("Table 3 efficiency (derived)", "metrics.json of the Table 1 run (experiments/efficiency/README.md)"),
-    ("Table 6 / Figure 3 EnterpriseRAG-Bench", "experiments/scalability/run_enterprise_scaling.py -> results/aggregate.py, results/plot.py"),
+    ("Table 6 / Figure 3 EnterpriseRAG-Bench", "experiments/scalability/run_enterprise_scaling.py"),
     ("Table 7 agentic sensitivity", "experiments/agentic_sensitivity/run_experiment.py"),
     ("Table 5 parameter sensitivity", "experiments/parameter_sensitivity/run_sensitivity.py"),
-    ("Table 11 scoring models", "experiments/main_results/run_sag2_benchmark.py --scorer / --mode local"),
-    ("Tables 8, 9, 10, 12, 13 analyses", "details.jsonl of the main / agentic runs"),
+    ("Table 10 scoring models", "experiments/main_results/run_sag2_benchmark.py --scorer / --mode local"),
+    ("Tables 8, 9, 11, 12 analyses", "details.jsonl of the main run"),
 ]
 
 

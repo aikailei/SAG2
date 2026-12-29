@@ -12,4 +12,4 @@ Metric implementations live next to the code that computes them:
 | EnterpriseRAG-Bench document recall | `experiments/enterprise/run_enterprise.py`, `enterprise_paper_bm25.py` |
 
 The three retrieval-recall functions are deliberately separate (they differ in
-rounding and in the empty-gold case); see `docs/MODULES.md`.
+rounding and in the empty-gold case).

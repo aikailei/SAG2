@@ -270,10 +270,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--jev-payload-style",
         choices=JEV_PAYLOAD_STYLES,
-        default="stateful",
+        default="inline",
         help=(
-            "JEV 判分请求的装法：stateful 把候选编号放进 state，instructions 只留编号"
-            "（默认）；inline 把候选正文写进每条 instructions（历史装法）"
+            "JEV 判分请求的装法：inline 把候选正文写进每条 instructions（论文与默认）；"
+            "stateful 把候选编号放进 state，instructions 只留编号（sag2.py 库层默认）"
         ),
     )
     parser.add_argument(
@@ -1163,8 +1163,8 @@ async def run(args: argparse.Namespace) -> None:
     args.jev_api_key = api_key
     if args.mode == "agentic":
         args.llm_config = {
-            "base_url": args.llm_base_url or os.getenv("LLM_BASE_URL", "https://api.openai.com/v1"),
-            "model": args.llm_model or os.getenv("LLM_MODEL", "gpt-6.1-sol"),
+            "base_url": args.llm_base_url or os.getenv("LLM_BASE_URL", "http://localhost:8000/v1"),
+            "model": args.llm_model or os.getenv("LLM_MODEL", "Qwen3.6-35B-A3B-FP8"),
             "api": args.llm_api or os.getenv("LLM_API", "responses"),
             "reasoning_effort": args.reasoning_effort or os.getenv("LLM_REASONING_EFFORT", "high"),
         }

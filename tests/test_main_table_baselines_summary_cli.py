@@ -74,18 +74,22 @@ def test_directory_summary_reads_only_selected_sweep_journals(tmp_path, monkeypa
     assert not list(tmp_path.glob("summary.*"))
     report = json.loads((root / "summary.json").read_text())
     assert report["axes"] == {
+        "H": ["k_10"],
+        "B": ["k_10"],
         "K": ["k_10"],
         "L": ["l_01", "k_10"],
-        "C": ["k_10"],
+        "M": ["k_10"],
     }
     assert [r["cell"] for r in report["cells"]] == ["k_10", "l_01"]
     with (root / "summary.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [(r["axis"], r["cell"]) for r in rows] == [
+        ("H", "k_10"),
+        ("B", "k_10"),
         ("K", "k_10"),
         ("L", "l_01"),
         ("L", "k_10"),
-        ("C", "k_10"),
+        ("M", "k_10"),
     ]
     for row in [*report["cells"], *rows]:
         expected = 75.0 if row["cell"] == "k_10" else 50.0

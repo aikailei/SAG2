@@ -4,7 +4,7 @@
 - 语料：prepare_enterprise_corpus.py 生成的数据集目录（parquet 的 text 列，冻结档位）；
 - 切块：两边都是 1,200 个 o200k token、重叠 100（SAG2 用 wang-o200k-1200-100 策略）；
 - 检索单位：前 k 个片段、不去重；R@5 = 前 5 个片段覆盖的 gold 文档比例；
-- 问答：两边都把前 5 个片段交给 reader（--context chunk --top-k 5），judge 显式 gpt-5.4；
+- 问答：两边都把前 5 个片段交给 reader（--context chunk --top-k 5），judge 显式 DeepSeek-V4.1-Flash-1017（论文 §4）；
 - SAG2 参数沿用 run_enterprise.py 的 PARAMETERS（K=10、H=2、L=20、inline），并发 10。
 
 每一步都能断点续跑：建索引看 summary.json 的 status，检索靠 run_enterprise.py 的逐题 resume，
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NINE = [1144, 2254, 6980, 21614, 42587, 66932, 131876, 259837, 511959]
 POLICY = "wang-o200k-1200-100"
 READER = "Qwen3.6-35B-A3B-FP8"  # 2026-12-03 改为 35B，两边同一 reader
-JUDGE = "gpt-5.4"
+JUDGE = "deepseek-v4.1-flash-1017"
 
 
 def now():

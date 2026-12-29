@@ -27,14 +27,17 @@ from harness.summary import build_summary  # noqa: E402
 
 OUTPUT = PROJECT_ROOT / "output/parameter_sensitivity"
 EXPECTED = 1000
-# K, L, C (last-round incoming cap)
-CENTER = (10, 20, 20)
-AXES = "KLC"
+# H (expansion rounds), B (candidate budget), K (seeds), L (bridge terms),
+# M (new passages admitted from round 2; --hop2-incoming-cap).
+CENTER = (2, 100, 10, 20, 20)
+AXES = "HBKLM"
 
 
 @dataclass
 class Cell:
     config: Config
+    max_hops: int
+    candidate_k: int
     seed_k: int
     term_limit: int
     output: Path
@@ -44,17 +47,25 @@ class Cell:
     def name(self) -> str:
         return self.output.name
 
-    def as_point(self) -> tuple[int, int, int]:
-        return (self.seed_k, self.term_limit, self.incoming_cap)
+    def as_point(self) -> tuple[int, int, int, int, int]:
+        return (
+            self.max_hops,
+            self.candidate_k,
+            self.seed_k,
+            self.term_limit,
+            self.incoming_cap,
+        )
 
 
 def load_cells() -> list[Cell]:
     cells = []
-    for path in sorted((HERE / "configs").glob("[klc]_*.yaml")):
+    for path in sorted((HERE / "configs").glob("[hbklm]_*.yaml")):
         config = load_config(path)
         options = config.section("baselines.sag2.options")
         cell = Cell(
             config,
+            int(options.get("max_hops", 2)),
+            int(options.get("candidate_k", 100)),
             options["seed_k"],
             options["expansion_term_limit"],
             config.path(config.require("run.output_dir")),
@@ -69,19 +80,12 @@ def load_cells() -> list[Cell]:
         cells.append(cell)
     points = {c.as_point() for c in cells}
     if CENTER not in points or len(points) != len(cells):
-        raise ValueError("Include the shared centre once and give each K/L/C point one config")
-    for seed_k, term_limit, cap in points:
-        varied = sum(
-            (
-                seed_k != CENTER[0],
-                term_limit != CENTER[1],
-                cap != CENTER[2],
-            )
-        )
+        raise ValueError("Include the shared centre once and give each H/B/K/L/M point one config")
+    for point in points:
+        varied = sum(a != b for a, b in zip(point, CENTER))
         if varied > 1:
             raise ValueError(
-                f"K={seed_k}, L={term_limit}, C={cap} varies more than "
-                f"one parameter from {CENTER}"
+                f"{dict(zip(AXES, point))} varies more than one parameter from {CENTER}"
             )
     return sorted(cells, key=lambda c: (c.as_point() != CENTER, c.name))
 
@@ -100,9 +104,11 @@ def cell_result(cell: Cell) -> dict:
     db = cell.output / "musique" / "state.sqlite3"
     row = {
         "cell": cell.name,
+        "H": cell.max_hops,
+        "B": cell.candidate_k,
         "K": cell.seed_k,
         "L": cell.term_limit,
-        "C": cell.incoming_cap,
+        "M": cell.incoming_cap,
         "status": "not_started",
         "questions": 0,
         "retrieved": 0,
@@ -120,6 +126,8 @@ def cell_result(cell: Cell) -> dict:
     if snapshot.is_file():
         options = json.loads(snapshot.read_text(encoding="utf-8"))["baselines"]["sag2"]["options"]
         recorded = (
+            int(options.get("max_hops", 2)),
+            int(options.get("candidate_k", 100)),
             options["seed_k"],
             options["expansion_term_limit"],
             int(options.get("hop2_incoming_cap", 20)),
@@ -127,9 +135,11 @@ def cell_result(cell: Cell) -> dict:
         if recorded != cell.as_point():
             row.update(
                 status="settings_mismatch",
+                recorded_H=int(options.get("max_hops", 2)),
+                recorded_B=int(options.get("candidate_k", 100)),
                 recorded_K=options["seed_k"],
                 recorded_L=options["expansion_term_limit"],
-                recorded_C=int(options.get("hop2_incoming_cap", 20)),
+                recorded_M=int(options.get("hop2_incoming_cap", 20)),
             )
             return row
 
@@ -202,7 +212,7 @@ def summarize_directory(root: Path) -> list[dict]:
         raise ValueError(f"Not a directory: {root}")
     cells = []
     for folder in sorted(root.iterdir()):
-        match = re.fullmatch(r"([klc])_([0-9]+)", folder.name)
+        match = re.fullmatch(r"([hbklm])_([0-9]+)", folder.name)
         if not match or folder.is_symlink() or not folder.is_dir():
             continue
         snapshot = folder / "settings.json"
@@ -223,7 +233,7 @@ def summarize_directory(root: Path) -> list[dict]:
         config = Config(data, env={}, source=yaml if yaml.is_file() else snapshot)
         point = list(CENTER)
         point[AXES.index(match[1].upper())] = int(match[2])
-        cells.append(Cell(config, point[0], point[1], folder, point[2]))
+        cells.append(Cell(config, point[0], point[1], point[2], point[3], folder, point[4]))
     if not cells:
         raise ValueError(f"No MuSiQue SAG2 sensitivity journals found under {root}")
     cells.sort(key=lambda c: (c.as_point() != CENTER, c.name))
@@ -262,8 +272,11 @@ def write_report(cells: Sequence[Cell], root: Path = OUTPUT) -> list[dict]:
         dict.fromkeys(
             [
                 "axis",
+                "H",
+                "B",
                 "K",
                 "L",
+                "M",
                 "R@10",
                 "Judgments_total",
                 "Judgments_per_question",

@@ -1,9 +1,9 @@
 extends: base.yaml
 run:
-  output_dir: output/parameter_sensitivity/c_30
+  output_dir: output/parameter_sensitivity/h_3
 baselines:
   sag2:
     options:
       seed_k: 10
       expansion_term_limit: 20
-      hop2_incoming_cap: 30
+      max_hops: 3

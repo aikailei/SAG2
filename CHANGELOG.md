@@ -8,6 +8,20 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Aligned with the 2026-12-29 paper revision: Table 1 significance marker is now ‡
+  (vs SAG, p < 0.05); Table 2 BGE row is 64.08‡ / 34.80; Table 6 uses the paper's
+  three cost columns (Index / Retrieval / Total) and the updated totals; Table 5 is
+  the H / B / K / L / M sweep (19 cells, `h_*` / `b_*` / `k_*` / `l_*` / `m_*`;
+  `c_*` configs renamed to `m_*`); the scorer ablation is Table 10 (no d1-ultra row),
+  and the analysis tables are Tables 8, 9, 11, 12.
+- Model roles follow the paper: the agent (Agentic SAG2 and IRCoT) is
+  `Qwen3.6-35B-A3B-FP8`, the EnterpriseRAG-Bench judge is
+  `deepseek-v4.1-flash-1017` (`--judge-model` now defaults to `JUDGE_LLM_MODEL` from
+  the env file, else this value), and `configs/models.yaml` records the
+  Qwen3-Embedding-0.6B EnterpriseRAG embedding and the Table 10 rerankers.
+- The decision-model payload style defaults to `inline` everywhere in the paper
+  paths (`--jev-payload-style`, the harness configs and `sag2_worker.py`), matching
+  the paper's runs; `sag2/retrieval/sag2.py` keeps `stateful` as its library default.
 - README result tables aligned with the paper: Table 1 / Table 2 / Table 3 and the full
   nine-system Table 6 and ten-row Table 7, with the paper's significance markers and
   best/second-best formatting; table and appendix references renumbered (Table 5

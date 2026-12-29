@@ -55,6 +55,8 @@ CITE = re.compile(r"\[\d+\](\(\S+\))?")
 
 
 JUDGE_MAX_TOKENS = int(os.environ.get("JUDGE_MAX_TOKENS", "1024"))
+# The paper judges the combined score with DeepSeek-V4.1-Flash-1017 (Section 4).
+DEFAULT_JUDGE_MODEL = "deepseek-v4.1-flash-1017"
 
 
 def reader_user_msg(context, question):
@@ -315,7 +317,11 @@ def main():
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--reader-concurrency", type=int, default=8)
     parser.add_argument("--judge-concurrency", type=int, default=32)
-    parser.add_argument("--judge-model", default="gpt-5.4")
+    parser.add_argument(
+        "--judge-model",
+        default=None,
+        help="default: JUDGE_LLM_MODEL from the env file, else " + DEFAULT_JUDGE_MODEL,
+    )
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument(
         "--dataset-dir", type=Path, default=ROOT.parent.parent / "datasets/EnterpriseRAG-Bench"
@@ -338,6 +344,11 @@ def main():
         ),
     )
     args = parser.parse_args()
+    args.judge_model = (
+        args.judge_model
+        or dotenv_values(args.env_file).get("JUDGE_LLM_MODEL")
+        or DEFAULT_JUDGE_MODEL
+    )
     if args.method == "paper_bm25" and args.context != "chunk":
         parser.error("paper_bm25 is scored on its retrieved chunks: pass --context chunk")
     tier_dir = args.manifest_dir or ROOT / f"output/enterprise/tiers/{args.tier}"

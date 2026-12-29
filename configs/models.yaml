@@ -7,7 +7,7 @@ decision_model:
   service: openrouter
   model: typesafe/jev-1.16
   answer_type: noul
-  payload_style: stateful        # agentic experiments use inline
+  payload_style: inline           # paper runs (Table 1 main run, sensitivity, agentic); sag2.py library default is stateful
   instruction_style: numbered
   criterion: necessity
 
@@ -21,7 +21,9 @@ reader:
   retries: 6
 
 agent:
-  model: gpt-6.1-sol
+  # Agentic SAG2 and IRCoT both use Qwen3.6-35B-A3B-FP8 for reasoning and generation
+  # (Appendix F), the same model as the reader.
+  model: Qwen3.6-35B-A3B-FP8
   api: responses
   reasoning_effort: high
   max_tool_calls: 3
@@ -35,12 +37,16 @@ ircot:
   ranking: rrf
 
 embedding:
-  model: text-embedding-bge-large-en-v1.5
+  model: text-embedding-bge-large-en-v1.5        # four QA benchmarks (Section 4)
+  enterprise_bench_model: Qwen3-Embedding-0.6B   # EnterpriseRAG-Bench baselines (Section 4)
   dims: 1024
   truncate_tokens: 512
 
+# Table 10 (scorer ablation) only: --mode local / --scorer replace the decision model
+# with these rerankers. SAG2 itself uses no reranker.
 reranker:
-  model: Qwen/Qwen3-Reranker-8B   # or Jina
+  model: Qwen/Qwen3-Reranker-8B   # RERANK_MODEL_NAME default for --mode local --backend http
+  other_models: [qwen3-rerank, Qwen/Qwen3-Reranker-0.6B]
 
 judge:
-  model: gpt-5.4                   # EnterpriseRAG-Bench combined score
+  model: deepseek-v4.1-flash-1017   # EnterpriseRAG-Bench combined score, official prompts

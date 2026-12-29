@@ -87,7 +87,6 @@ include = [
     "sag2/**/*.py",
     "benchmark/**/*.py",
     "experiments/**/*.py",
-    "results/**/*.py",
     "scripts/**/*.py",
     "datasets/**/*.py",
     "tests/**/*.py",

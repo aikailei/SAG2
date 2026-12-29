@@ -82,11 +82,11 @@ checksums below let you verify the result.
 - **Frozen inputs** (`datasets/enterprise_frozen/`, about 10 MB, tracked):
   `bedrock_dsids.txt`, `ocean_order.txt.gz` (document insertion order),
   `tier_sizes.json`, `tier_manifest_summary.json` (per-tier `manifest_sha256`),
-  `reference_checks.json`, `benchmark_source.json`. The frozen reference results
-  (canonical matrix / CI / judge outputs from `BstWPY/BM25-Wins-at-Scale` @
-  `0626d4f4019c6a04b891b7453dd93a3491999584`) are in `results/paper/`. See
-  `datasets/enterprise_frozen/README.md` for the SHA-256 of every file and the
-  redistribution caveat.
+  `reference_checks.json`, `benchmark_source.json`. The companion paper's reference
+  results (canonical matrix / CI / judge outputs from `BstWPY/BM25-Wins-at-Scale` @
+  `0626d4f4019c6a04b891b7453dd93a3491999584`) are not bundled; the numbers cited in
+  the paper are the README tables. See `datasets/enterprise_frozen/README.md` for the
+  SHA-256 of every bundled file and the redistribution caveat.
 - **Chunking**: `wang-o200k-1200-100` — at most 1,200 o200k tokens per unit with
   100-token overlap; 736,432 units over 510,561 documents (1,398 duplicate documents
   skipped). `build_enterprise_index.py` builds and verifies the full index without
@@ -101,5 +101,5 @@ Third-party data follows each upstream license. Full corpora and question files 
 fetched by the download scripts from pinned revisions and are not committed. The
 about-10-MB frozen EnterpriseRAG-Bench inputs under `datasets/enterprise_frozen/`
 are committed because the offline reproduction depends on the same bytes; anyone
-publishing them must confirm the right to redistribute. `sag2/NOTICE` lists the
+publishing them must confirm the right to redistribute. `THIRD_PARTY_NOTICES.md` lists the
 third-party materials bundled with the repository.

@@ -10,12 +10,9 @@
     uv run python scripts/run_experiment.py parameter_sensitivity -- run
     uv run python scripts/run_experiment.py agentic -- --datasets musique
     uv run python scripts/run_experiment.py scalability -- --tier 1144
-    uv run python scripts/run_experiment.py aggregate -- --root output/enterprise-wang/tiers ...
-    uv run python scripts/run_experiment.py plot -- --root output/enterprise-wang/tiers ...
 
-Arguments after ``--`` are passed through unchanged.  See ``docs/EXPERIMENTS.md``
-for the full entry-point table and ``docs/REPRODUCTION.md`` for the commands
-behind every paper table and figure.
+Arguments after ``--`` are passed through unchanged.  See ``docs/REPRODUCTION.md``
+for the commands behind every paper table and figure.
 """
 
 from __future__ import annotations
@@ -41,8 +38,6 @@ ENTRY_POINTS = {
     "parameter_sensitivity": "experiments/parameter_sensitivity/run_sensitivity.py",
     "agentic": "experiments/agentic_sensitivity/run_experiment.py",
     "scalability": "experiments/scalability/run_enterprise_scaling.py",
-    "aggregate": "results/aggregate.py",
-    "plot": "results/plot.py",
 }
 
 
