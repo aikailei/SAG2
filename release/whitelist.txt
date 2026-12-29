@@ -1,0 +1,40 @@
+# Release whitelist: every file that goes into the anonymous submission package.
+# Paths are glob patterns relative to the repository root. Anything not listed here
+# is left out of the package (including release/, .github/, .git/, logs, caches).
+# Always-excluded patterns are applied on top of this list (see build_anonymous_package.py):
+#   __pycache__, *.pyc, .venv, .cache, caches, output(s), .pytest_cache, .ruff_cache,
+#   .env / .env.* (except .env.example), *.mp4, *.sqlite*, *.log, **/upstream/**,
+#   .DS_Store, *.npy
+
+[software]
+README.md
+CITATION.cff
+LICENSE
+THIRD_PARTY_NOTICES.md
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+SECURITY.md
+.editorconfig
+.gitignore
+.env.example
+pyproject.toml
+uv.lock
+requirements.txt
+pathsetup.py
+docs/**
+assets/**
+sag2/**
+benchmark/**
+baselines/**
+experiments/**
+results/**
+scripts/**
+tests/**
+datasets/README.md
+datasets/download.py
+datasets/prepare.py
+datasets/manifests/**
+
+[data]
+datasets/enterprise_frozen/**

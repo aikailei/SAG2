@@ -1,0 +1,21 @@
+# Frozen paper settings - SAG2 retrieval defaults (Table 4).
+# Runtime defaults are these constants in sag2/retrieval/sag2.py; per-experiment
+# overrides live in baselines/configs/*.yaml and experiments/*/config/*.
+
+bm25:
+  k1: 1.2
+  b: 0.75
+  field_weights: {title: 2, heading: 2, body: 1}
+  tokenizer: sqlite-fts5-unicode61
+  query_token_limit: 80
+
+sag2:
+  B: 100            # new passages per round
+  K: 10             # seed passages per expansion
+  L: 20             # bridge terms per expansion
+  H: 2              # expansion rounds
+  C: 20             # last-round incoming cap (paper: M)
+  seed_weight: "0.5 + 0.5 * s(d) / max s"   # lambda = 0.5 (paper Table 4)
+  max_judgments_per_question: 330
+  chunk_policy: one-passage                 # EnterpriseRAG-Bench: wang-o200k-1200-100
+  chunk_chars: 1200

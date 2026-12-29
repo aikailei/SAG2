@@ -1,0 +1,8 @@
+extends: base.yaml
+run:
+  output_dir: output/parameter_sensitivity/k_05
+baselines:
+  sag2:
+    options:
+      seed_k: 5
+      expansion_term_limit: 20

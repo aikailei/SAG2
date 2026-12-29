@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "source": "agentic_sensitivity experiment configuration",
+  "datasets": {
+    "musique": {"corpus_rows": 11656, "questions": 1000},
+    "2wikimultihopqa": {"corpus_rows": 6119, "questions": 1000},
+    "hotpotqa": {"corpus_rows": 9811, "questions": 1000}
+  },
+  "chunking": {
+    "policy": "one-passage",
+    "chunk_chars": 1200,
+    "note": "one-passage: every corpus row is one unit; chunk_chars is kept only for parity with the SAG2 config"
+  },
+  "retrieval": {
+    "candidate_k": 100,
+    "seed_k": 10,
+    "max_hops": 2,
+    "expansion_term_limit": 20,
+    "hop2_incoming_cap": 20,
+    "jev_payload_style": "inline",
+    "jev_instruction_style": "numbered",
+    "jev_criterion": "necessity",
+    "jev_question_type": "noul",
+    "jev_model": "typesafe/jev-1.16",
+    "jev_timeout_s": 300,
+    "title_weight": 2,
+    "heading_weight": 2,
+    "body_weight": 1,
+    "final_ranking": "history_top10_scores"
+  },
+  "agent": {
+    "max_tool_calls": 3,
+    "return_k": 20,
+    "rank_k": 10,
+    "reasoning_effort": "high",
+    "api": "responses"
+  },
+  "ircot": {
+    "max_rounds": 3,
+    "return_k": 20,
+    "rank_k": 10,
+    "paragraphs_in_prompt": 10,
+    "max_new_tokens": 256,
+    "ranking": "rrf",
+    "fewshot": "prompts/ircot_examples.json"
+  },
+  "reader": {
+    "base_url": "http://localhost:8000/v1",
+    "model": "Qwen3.6-35B-A3B-FP8",
+    "temperature": 0,
+    "max_tokens": 4096,
+    "max_evidence_tokens": 4096,
+    "top_k": 10,
+    "retries": 6,
+    "enable_thinking": false,
+    "answer_marker": "Answer:"
+  },
+  "evaluation": {
+    "k_list": [1, 2, 5, 10],
+    "all_evidence_k": 10,
+    "bootstrap": {"n": 10000, "seed": 20261125, "ci": 0.95}
+  },
+  "runtime": {
+    "concurrency": 10,
+    "jev_concurrency": 10,
+    "request_timeout_s": 300
+  },
+  "backends": {
+    "bge": {
+      "batch_size": 32,
+      "max_tokens": 500,
+      "embedding_model_env": "EMBEDDING_MODEL_NAME"
+    },
+    "graphrag": {
+      "project_root": "baselines/adapters/graphrag",
+      "python_env": "GRAPHRAG_PYTHON",
+      "workspace": "baselines/adapters/graphrag/caches/{dataset}",
+      "community_level": 2,
+      "timeout_s": 600
+    },
+    "linearrag": {
+      "project_root": "baselines/adapters/linearrag",
+      "python_env": "LINEARRAG_PYTHON",
+      "working_dir": "baselines/adapters/linearrag/caches",
+      "chunks": "baselines/adapters/linearrag/dataset/{dataset}/chunks.json",
+      "timeout_s": 600
+    }
+  },
+  "pricing": {}
+}

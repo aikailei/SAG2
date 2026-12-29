@@ -1,0 +1,42 @@
+extends: pipeline.yaml
+
+# All cells use the same reader, index and scoring settings.
+run:
+  output_dir: output/parameter_sensitivity/k_10
+  datasets: [musique]
+  baselines: [sag2]
+  concurrency: 4
+  record_settings: true
+  progress_every: 25
+
+baselines:
+  sag2:
+    repo: .
+    worker: benchmark/evaluation/harness/workers/sag2_worker.py
+    python: .venv/bin/python
+    cache_dir: .cache      # 统一构建缓存根目录，按数据集名分目录
+    parallel_workers: 4
+    build_timeout_s: 43200
+    retrieve_timeout_s: 1800
+    startup_timeout_s: 1800
+    retries: 3
+    env:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-${JEV_API_KEY}}
+      JEV_BASE_URL: ${JEV_BASE_URL}
+      JEV_MODEL: ${JEV_MODEL}
+      JEV_CONTEXT_BUDGET: ${JEV_CONTEXT_BUDGET:-}
+      JEV_QUESTION_LIMIT: ${JEV_QUESTION_LIMIT:-}
+      JEV_MAX_CONCURRENCY: ${JEV_MAX_CONCURRENCY:-10}
+    options:
+      candidate_k: 100
+      seed_k: 10
+      expansion_term_limit: 20
+      max_hops: 2
+      hop2_incoming_cap: 20
+      payload_style: stateful
+      instruction_style: numbered
+      criterion: necessity
+      name_extractor: regex
+      chunk_policy: desktop-sentences-v1
+      chunk_chars: 1200
+      jev_question_type: noul

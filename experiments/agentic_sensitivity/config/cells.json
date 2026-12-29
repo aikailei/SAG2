@@ -1,0 +1,22 @@
+{
+  "default_presets": ["rank2", "rank5", "rank10"],
+  "presets": {
+    "rank2": {
+      "return_k": 20,
+      "rank_k": 2,
+      "description": "每次检索返回 20 段，agent 最终排 2 段；R@k 只算到 k=2"
+    },
+    "rank5": {
+      "return_k": 20,
+      "rank_k": 5,
+      "description": "每次检索返回 20 段，agent 最终排 5 段；R@k 只算到 k=5"
+    },
+    "rank10": {
+      "return_k": 20,
+      "rank_k": 10,
+      "description": "每次检索返回 20 段，agent 最终排 10 段；覆盖 R@2/5/10 与 AE@10"
+    }
+  },
+  "methods": ["bm25", "bge", "graphrag", "linearrag", "sag2"],
+  "agents": ["agentic", "ircot"]
+}

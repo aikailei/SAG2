@@ -1,0 +1,22 @@
+# Frozen paper settings - evaluation protocol.
+
+metrics:
+  retrieval: [R@1, R@2, R@5, R@10, AE@10]
+  answer: [EM, F1]
+  enterprise:
+    R@5: document-level recall on the 470 labeled questions
+    R@10: document-level recall on the 470 labeled questions
+    combined: official EnterpriseRAG-Bench combined score on the 500 questions
+
+reader: shared across methods (see configs/models.yaml)
+
+statistics:
+  bootstrap_replicates: 10000
+  seed: 20261125
+  ci: 0.95
+  correction: holm
+  pairing: per-question
+
+cost:
+  decision_model_price_usd_per_mtok: 0.042
+  boundary: "index build + query; answer generation and embedding excluded"

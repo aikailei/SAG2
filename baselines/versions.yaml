@@ -1,0 +1,43 @@
+# Pinned upstream versions of the third-party baselines.
+# Adapters live under baselines/adapters/<name>/; upstream source is not bundled.
+# Checkouts are gitignored and fetched where each UPSTREAM.md says.
+
+adapters:
+  graphrag:
+    upstream: https://github.com/microsoft/graphrag
+    version: "graphrag==2.0.0"
+    install: "PyPI package; uv sync --frozen in baselines/adapters/graphrag"
+    license: MIT
+    used_by: "Table 7 - agentic sensitivity, GraphRAG retrieval layer"
+
+  linearrag:
+    upstream: https://github.com/DEEP-PolyU/LinearRAG
+    commit: bcc94e66c221f798801255efba09311d6fbcd8d6
+    license: GPL-3.0
+    checkout: baselines/adapters/linearrag/upstream   # or LINEARRAG_UPSTREAM
+    used_by: "Table 7 - agentic sensitivity, LinearRAG retrieval layer"
+
+  kirag:
+    upstream: https://github.com/jyfang6/kirag
+    commit: cd17e6d2114b1fda95e68160cbddacdb13f25c16
+    license: upstream
+    checkout: baselines/adapters/kirag/upstream
+    extra: "kg_corpus and trained_e5_reasoning_chain_aligner from https://osf.io/qw594/files/osfstorage"
+    used_by: "Table 1 - KiRAG row (adapter in baselines/adapters/kirag/)"
+
+  cirag:
+    upstream: https://github.com/52566rz/CIRAG
+    commit: d78caa0d1e958814212fc59bfae777b1aac22718
+    license: upstream
+    checkout: baselines/adapters/cirag/upstream
+    used_by: "Table 1 - CIRAG row (adapter in baselines/adapters/cirag/)"
+
+# Results that are cited from the papers / companion work; no adapter is shipped.
+cited_only:
+  - {name: HippoRAG 2, source: "OSU-NLP-Group/HippoRAG", used_by: "Table 1, Table 3"}
+  - {name: LightRAG, source: "HKUDS/LightRAG", used_by: "Table 3, Figure 3"}
+  - {name: HyperGraphRAG, source: "HKUDS/HyperGraphRAG", used_by: "Table 3, Figure 3"}
+  - {name: Hyper-RAG, source: "iMoonLab/Hyper-RAG", used_by: "Figure 3"}
+  - {name: DenseRAG, source: "BM25-Wins-at-Scale companion work", used_by: "Figure 3"}
+  - {name: File-System Agent, source: "BM25-Wins-at-Scale companion work", used_by: "Figure 3"}
+  - {name: NV-Embed-v2, SAG, HGRAG, IRCoT, source: "original papers", used_by: "Table 1"}

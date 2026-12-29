@@ -1,0 +1,64 @@
+{
+  "datasets": {
+    "musique": {
+      "questions": 1000,
+      "corpus_rows": 11656,
+      "docs_after_exact_dedupe": 11656,
+      "files": {
+        "musique.json": {
+          "bytes": 12543629,
+          "sha256": "98ed4e21d3076532f6388d42320fb809599c63a0d8dffca8ece5e41922be6b46"
+        },
+        "musique_corpus.json": {
+          "bytes": 6239261,
+          "sha256": "73157a03ce3f0b1a5673dd5dc12bb970c24976dbffc688af9eecdd758c97ffcb"
+        }
+      }
+    },
+    "2wikimultihopqa": {
+      "questions": 1000,
+      "corpus_rows": 6119,
+      "docs_after_exact_dedupe": 6119,
+      "files": {
+        "2wikimultihopqa.json": {
+          "bytes": 6505789,
+          "sha256": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4"
+        },
+        "2wikimultihopqa_corpus.json": {
+          "bytes": 3083943,
+          "sha256": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a"
+        }
+      }
+    },
+    "hotpotqa": {
+      "questions": 1000,
+      "corpus_rows": 9811,
+      "docs_after_exact_dedupe": 9811,
+      "files": {
+        "hotpotqa.json": {
+          "bytes": 8183058,
+          "sha256": "3ad9c0bcbf93f41d7004ca6007049c904d2605046b314a2f7ecfb379c64cba6d"
+        },
+        "hotpotqa_corpus.json": {
+          "bytes": 6414109,
+          "sha256": "9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d"
+        }
+      }
+    },
+    "narrativeqa": {
+      "questions": 293,
+      "corpus_rows": 4111,
+      "docs_after_exact_dedupe": 4111,
+      "files": {
+        "narrativeqa.json": {
+          "bytes": 94050041,
+          "sha256": "66992397e6b222f3105b18f84d79dfa3da1479348fee9e921c92451bc7ffabee"
+        },
+        "narrativeqa_corpus.json": {
+          "bytes": 2943336,
+          "sha256": "4f09445f609803ffff890aab690dc74e45b049f102052b3f4faabc66837497d2"
+        }
+      }
+    }
+  }
+}

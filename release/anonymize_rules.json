@@ -1,0 +1,47 @@
+{
+  "comment": "Anonymization rules applied by build_anonymous_package.py when staging the anonymous package. The named repository keeps its identity; only the staged copy is scrubbed.",
+  "replace_files": {},
+  "text_replacements": [
+    [
+      "<repository-url>",
+      "{repo_url}"
+    ],
+    [
+      "[arXiv:2610.22588](https://arxiv.org/abs/2610.22588)",
+      "under anonymous review"
+    ],
+    [
+      "arXiv:2610.22588",
+      "the anonymous submission"
+    ],
+    [
+      "https://arxiv.org/abs/2610.22588",
+      "{repo_url}"
+    ]
+  ],
+  "text_suffixes": [
+    ".md",
+    ".py",
+    ".toml",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".txt",
+    ".cff",
+    ".example",
+    ".c",
+    ".h",
+    ".cfg",
+    ".ini",
+    ".in",
+    ".sh",
+    ".svg",
+    ".gitignore",
+    ".editorconfig"
+  ],
+  "forbidden_patterns": [
+    "192\\.168\\.",
+    "arxiv\\.org",
+    "<repository-url>"
+  ]
+}

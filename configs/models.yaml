@@ -1,0 +1,46 @@
+# Frozen paper settings - model roles.
+# Reference record of the models used for the paper. Endpoints and keys come from
+# .env (see .env.example); the agentic-sensitivity experiment also carries its own
+# copy in experiments/agentic_sensitivity/config/hyperparams.json.
+
+decision_model:
+  service: openrouter
+  model: typesafe/jev-1.16
+  answer_type: noul
+  payload_style: stateful        # agentic experiments use inline
+  instruction_style: numbered
+  criterion: necessity
+
+reader:
+  model: Qwen3.6-35B-A3B-FP8
+  temperature: 0
+  max_output_tokens: 4096
+  top_k: 10
+  evidence_cap_tokens: 4096
+  thinking: false
+  retries: 6
+
+agent:
+  model: gpt-6.1-sol
+  api: responses
+  reasoning_effort: high
+  max_tool_calls: 3
+  return_k: 20
+  rank_k: 10
+
+ircot:
+  max_rounds: 3
+  paragraphs_in_prompt: 10
+  new_tokens: 256
+  ranking: rrf
+
+embedding:
+  model: text-embedding-bge-large-en-v1.5
+  dims: 1024
+  truncate_tokens: 512
+
+reranker:
+  model: Qwen/Qwen3-Reranker-8B   # or Jina
+
+judge:
+  model: gpt-5.4                   # EnterpriseRAG-Bench combined score

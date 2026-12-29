@@ -1,0 +1,141 @@
+# Main-table baselines — KiRAG / CIRAG / SAG2 rows of Table 1 (run via
+# experiments/main_results/run_pipeline.py).
+#
+# Everything the pipeline needs lives here.  Adding a dataset is a block under
+# `datasets`; adding a baseline is a block under `baselines` plus a worker
+# script.  Endpoints come from .env so the same file works on any deployment;
+# a literal value written below overrides the environment (extra-field rule).
+
+env_file: .env
+
+run:
+  output_dir: output/main_table_baselines
+  concurrency: 12       # 线程数设置，每个数据集、每个方法最多同时处理的线程
+  progress_every: 25
+
+# Internal calls made by the baselines themselves (KG construction, OpenIE).
+llm:
+  base_url: ${LLM_BASE_URL}
+  model: ${LLM_MODEL}
+  api_key: ${LLM_API_KEY}
+  temperature: 0
+  max_tokens: 1024
+  timeout_s: 600
+  retries: 5
+  base_delay: 1.0
+  max_delay: 30.0
+  enable_thinking: false
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+
+# The one reader every baseline shares.  Prompt/token budget mirror
+# scripts/agentic_sensitivity; only top_k changes per dataset.
+reader:
+  base_url: ${ANSWER_LLM_BASE_URL:-${LLM_BASE_URL}}
+  model: ${ANSWER_LLM_MODEL:-${LLM_MODEL}}
+  api_key: ${ANSWER_LLM_API_KEY:-${LLM_API_KEY}}
+  temperature: 0
+  max_tokens: 4096
+  timeout_s: 600
+  retries: 6
+  base_delay: 1.0
+  max_delay: 30.0
+  enable_thinking: false
+  top_k: 5
+  max_evidence_tokens: 4096
+  answer_marker: "Answer:"
+
+embedding:
+  base_url: ${EMBEDDING_BASE_URL}
+  model: ${EMBEDDING_MODEL_NAME}
+  api_key: ${EMBEDDING_API_KEY}
+  batch_size: 32
+  retries: 6
+  timeout_s: 180
+  dims: ${EMBEDDING_DIM:-1024}
+
+retrieval:
+  candidate_k: 100           # ranking depth requested from each baseline
+
+datasets:
+  musique:
+    kind: musique
+    questions: datasets/musique.json
+    corpus: datasets/musique_corpus.json
+    reader_top_k: 5
+    retrieval_metrics: true
+    examplar_type: musique
+  hotpotqa:
+    kind: hotpotqa
+    questions: datasets/hotpotqa.json
+    corpus: datasets/hotpotqa_corpus.json
+    reader_top_k: 5
+    retrieval_metrics: true
+    examplar_type: hotpotqa
+  "2wikimultihopqa":
+    kind: 2wikimultihopqa
+    questions: datasets/2wikimultihopqa.json
+    corpus: datasets/2wikimultihopqa_corpus.json
+    reader_top_k: 5
+    retrieval_metrics: true
+    examplar_type: 2wikimultihopqa
+  narrativeqa:
+    kind: narrativeqa
+    questions: datasets/narrativeqa.json
+    corpus: datasets/narrativeqa_corpus.json
+    reader_top_k: 5
+    retrieval_metrics: false
+    examplar_type: wikipedia
+
+baselines:
+  kirag:
+    repo: baselines/adapters/kirag/upstream
+    worker: baselines/adapters/kirag/kirag_worker.py
+    python: baselines/adapters/kirag/upstream/.venv/bin/python
+    cache_dir: baselines/adapters/kirag/caches
+    parallel_workers: 1      # each worker holds ~3 E5-large models on the GPU
+    build_timeout_s: 43200
+    retrieve_timeout_s: 1800
+    startup_timeout_s: 1800
+    retries: 3
+    env:
+      # relative to the repository checkout, which is the worker's cwd
+      NLTK_DATA: nltk_data
+    options:
+      retriever_model: intfloat/e5-large-v2
+      aligner_model: trained_e5_reasoning_chain_aligner
+      aligner_tokenizer: intfloat/e5-large-v2
+      kg_cache_dir: kg_corpus
+      num_turns: 5
+      topk: 10
+      num_beams: 1
+      doc_maxlength: 512
+      query_maxlength: 512
+      embedding_size: 1024
+      batch_size: 16
+      device: cuda
+
+  cirag:
+    repo: baselines/adapters/cirag/upstream
+    worker: baselines/adapters/cirag/cirag_worker.py
+    python: baselines/adapters/cirag/upstream/.venv/bin/python
+    cache_dir: baselines/adapters/cirag/caches
+    parallel_workers: 2
+    build_timeout_s: 43200
+    retrieve_timeout_s: 1800
+    startup_timeout_s: 1800
+    retries: 3
+    options:
+      dense_top: 10            # passages kept by the dense pass, before facts
+      fact_candidates: 100     # facts scored per question
+      fact_cap: 30             # facts handed to the recognition-memory filter
+      openie_workers: 8        # concurrent NER + triple extraction calls
+      embed_batch: 64
+      embedding_dim: 1024
+      ner_max_tokens: 1024
+      triple_max_tokens: 1024
+      rerank_max_tokens: 1024
+      retries: 4               # per model call, inside the worker
+      retry_base_delay: 2.0
+      retry_max_delay: 30.0
