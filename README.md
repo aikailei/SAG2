@@ -395,11 +395,6 @@ Agentic SAG2 and IRCoT on the same 1,000 MuSiQue questions, over five retrieval 
 | M = 15 | 89.56 | 329,056 |
 | M = 30 | 89.69 | 328,435 |
 
-The paper notes that the K = 1, 15 and 20 runs each logged one failure.
-
-- **Table 10 — scoring models.** Appendix G.3 replaces JEV 1.16 with other decision models, rerankers, embedding similarities and a generative model. `--scorer embedding`, `--scorer qwen-chat`, `--scorer qwen-rank` and `--mode local` cover the non-JEV scorers. Only the JEV 1.16 row (85.45 / 89.04 / 73.40) comes from the main run; per-row provenance is the paper's.
-- **Tables 8, 9, 11 and 12 — analyses.** Single-seed trials by JEV score (Table 8), bridge-term document frequency (Table 9), recall by hop count (Table 11) and the error analysis (Table 12) are analyses of the main MuSiQue run; no dedicated summary script is shipped.
-
 ## Method
 
 1. **Index source text.** Tokenize titles and text into SQLite FTS5; retain source identity, headings and term statistics. No embeddings or offline semantic extraction are required.
