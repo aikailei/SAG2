@@ -1,9 +1,3 @@
-"""embedding 判分（--scorer embedding）：EmbeddingClient.embed_batch 与 EmbeddingScorer。
-
-假 embedding 服务全部跑在本地 aiohttp 上：按文本查规则返回固定向量，记录每次请求收到的
-input 列表；可选开启 512 token 上限（超限回 400，和真实 BGE 服务一致）。
-"""
-
 import asyncio
 import contextlib
 import math

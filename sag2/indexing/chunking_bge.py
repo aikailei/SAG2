@@ -1,25 +1,3 @@
-"""按 BGE 分词器的 token 数切块（基准切块口径）。
-
-对外接口与 chunking.chunk_document 相同：同样的 `[{heading, spans, content}]`，
-所以 sag2.CorpusIndex 的两个调用点不用改形状。
-
-切点与重叠规则沿用同一套精确计数路径：
-
-1. 先按 PRIMARY_DELIMITERS 切；超过正文预算的片段再按 SECONDARY_DELIMITERS 切；
-   还超就对字符前缀做二分硬切。链接、公式、行内代码是受保护区间，不从中间切开。
-2. 把片段贪心装进一段，装不下就起新的一段，每段正文 ≤ body_tokens。
-3. 第二段起，在前一段正文的末尾取最长后缀作为重叠：后缀 ≤ overlap_tokens，
-   且后缀加正文 ≤ content_tokens。
-
-与原实现的一处差别：原实现用 "\\n" 把重叠和正文接起来，这里直接取原文的连续切片。
-因为重叠就是正文前面紧挨着的那段原文，插一个换行会让 content 不再等于
-source_content(source, spans)，而文件入库模式、chunks.characters 和现有测试都依赖
-这个等式。预算是对实际 content 数的，所以不插换行不会放大任何一段。
-
-headings 一律是空串：这个切法只处理纯文本语料（JSON 的 title/text），markdown 的
-标题层级交给 chunking.py 的默认切法。
-"""
-
 from __future__ import annotations
 
 import os

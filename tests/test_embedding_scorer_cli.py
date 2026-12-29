@@ -1,9 +1,3 @@
-"""--scorer embedding 的命令行接线：参数拒绝、env 解析、config.json 键、完整 run()。
-
-默认路径（--scorer jev）的 config.json 不带任何 embedding 打分字段；
-依赖 sag2/retrieval/embedding_scorer.py 的用例在该文件落地前会失败。
-"""
-
 import asyncio
 import json
 

@@ -14,7 +14,7 @@ sag2:
   K: 10             # seed passages per expansion
   L: 20             # bridge terms per expansion
   H: 2              # expansion rounds
-  C: 20             # last-round incoming cap (paper: M)
+  M: 20             # new passages admitted from round 2 (--hop2-incoming-cap)
   seed_weight: "0.5 + 0.5 * s(d) / max s"   # lambda = 0.5 (paper Table 4)
   max_judgments_per_question: 330
   chunk_policy: one-passage                 # EnterpriseRAG-Bench: wang-o200k-1200-100

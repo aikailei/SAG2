@@ -36,6 +36,8 @@ def test_sweep_does_not_retry_a_failed_pipeline(monkeypatch):
     cell = SimpleNamespace(
         name="k_02",
         config=SimpleNamespace(source="k_02.yaml"),
+        max_hops=2,
+        candidate_k=100,
         seed_k=2,
         term_limit=20,
         incoming_cap=20,

@@ -1,21 +1,3 @@
-"""SAG2 的 ES kNN 稠密检索器（embedding_JEV）。
-
-用建 ES ``source_chunks`` 向量时的同一个 embedding 模型把文本向量化，在限定
-单个 data source 的 ES kNN 里取前 ``limit`` 个 chunk id。可替换两处候选来源：
-
-- 第 0 跳（``retrieve``）：问题原文进 embedding，取 kNN 前 ``limit`` 个。
-- 扩展轮（``retrieve_expansion``）：每个扩展词各做一次 embedding + kNN，
-  按名次轮转交错合并、去重、取满 ``limit``。扩展词的挑选和 IDF 仍来自
-  SQLite 的 FTS 统计，这里只替换"用扩展词取候选"这一步。
-
-JEV 判分不变；chunk 文本、统计量和召回用的 ``source_id`` 仍以本地
-SQLite 为准。
-
-ES id 到本地 chunk id 的映射在每次运行开头按 ``(title, content)`` 连接建一次：
-ES 里 ``content = "# " + heading + "\\n" + body``，本地语料每篇一个 chunk，
-有两行正文自带杂散的 ``"# "`` 前缀，归一化时会剥掉。
-"""
-
 from __future__ import annotations
 
 import asyncio

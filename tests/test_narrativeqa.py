@@ -1,5 +1,3 @@
-"""NarrativeQA 只做输入适配：没有 gold 证据段落，身份用行号。"""
-
 import json
 
 from benchmark.datasets.benchmark_data import DatasetLoader

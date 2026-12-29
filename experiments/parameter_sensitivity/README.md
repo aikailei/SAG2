@@ -1,23 +1,24 @@
-# SAG2 K, L, C sensitivity experiment
+# SAG2 H, B, K, L, M sensitivity experiment
 
 Each cell runs all 1,000 MuSiQue questions and reuses the `Experiment`, reader and
 evaluation metrics of the main-table baseline pipeline
-(`experiments/main_results/`). There are three single-parameter axes:
+(`experiments/main_results/`). There are five single-parameter axes around the
+default H=2, B=100, K=10, L=20, M=20:
 
-- **K** (`seed_k`, seed passages per expansion round): L=20, C=20 fixed; values 1, 5, 10, 15, 20.
-- **L** (`expansion_term_limit`, expansion terms/phrases selected from the seeds per round): K=10, C=20 fixed; values 1, 5, 10, 15, 20, 25, 30.
-- **C** (`hop2_incoming_cap`, cap on new candidates admitted in the last round, i.e. how many new candidates may replace old ones in the rescoring round): K=10, L=20 fixed; values 5, 15, 20, 30.
+- **H** (`max_hops`, expansion rounds): B=100, K=10, L=20, M=20 fixed; values 3, 4.
+- **B** (`candidate_k`, passages retrieved per round): H=2, K=10, L=20, M=20 fixed; values 20, 50, 150.
+- **K** (`seed_k`, seed passages per expansion round): H=2, B=100, L=20, M=20 fixed; values 1, 5, 10, 15, 20.
+- **L** (`expansion_term_limit`, expansion terms/phrases selected from the seeds per round): H=2, B=100, K=10, M=20 fixed; values 1, 5, 10, 15, 20, 25, 30.
+- **M** (`hop2_incoming_cap`, cap on new candidates admitted from round 2, i.e. how many new candidates may replace old ones in the rescoring round): H=2, B=100, K=10, L=20 fixed; values 5, 15, 20, 30.
 
-`k_10.yaml` is the shared center of all three axes (K=10, L=20, C=20) and runs first.
-C=20 and L=20 reuse this measured result, so there is no separate `c_20` / `l_20`
-config. The current configuration has 14 cells, 14,000 question runs in total.
-
-The paper's Table 9 sweep was run with an earlier configuration that still protected
-the first five BM25 passages (F=5) across rounds; that protection has been removed
-from `sag2.py` (Algorithm 1 has no protected passages), so a rerun corresponds to F=0.
+`k_10.yaml` is the shared center of all five axes (H=2, B=100, K=10, L=20, M=20) and
+runs first. H=2, B=100, K=10, L=20 and M=20 reuse this measured result, so there is no
+separate `h_2` / `b_100` / `l_20` / `m_20` config. The current configuration has 19
+cells, 19,000 question runs in total, matching the blocks of Table 5 in the paper.
 
 All cells use the current SAG2 default chunking `desktop-sentences-v1` with chunk
-length 1200, two expansion rounds, and a reader that reads the top 5 passages.
+length 1200 and a reader that reads the top 5 passages; the decision-model request is
+`inline` (the paper's payload style).
 
 Run or resume the whole sweep from the repository root:
 
@@ -25,11 +26,11 @@ Run or resume the whole sweep from the repository root:
 .venv/bin/python experiments/parameter_sensitivity/run_sensitivity.py run
 ```
 
-To run a single point, append `--cell k_08`, or hand the config to `run_pipeline.py`
+To run a single point, append `--cell k_05`, or hand the config to `run_pipeline.py`
 directly:
 
 ```sh
-.venv/bin/python experiments/main_results/run_pipeline.py run --config experiments/parameter_sensitivity/configs/k_08.yaml
+.venv/bin/python experiments/main_results/run_pipeline.py run --config experiments/parameter_sensitivity/configs/k_05.yaml
 ```
 
 Each cell writes to `output/parameter_sensitivity/<config name>/`: config snapshot,
@@ -49,7 +50,7 @@ keep their state. Rerun the command above to resume once the service is back. Wh
 switching services, check the recorded model versions and config snapshots; the
 pipeline refuses to merge experiments with different settings.
 
-You can recompute the three axes of a directory directly without starting a model or
+You can recompute the five axes of a directory directly without starting a model or
 reading keys:
 
 ```sh
@@ -58,12 +59,12 @@ reading keys:
 
 The cross-config `summary.json` and `summary.csv` live in
 `output/parameter_sensitivity/` and are updated when each cell finishes. The JSON
-contains all independent results and the result order of the three axes. The CSV is
-written per axis: 5 rows for K, 7 for L, 4 for C; the center result appears once on
-each axis.
+contains all independent results and the result order of the five axes. The CSV is
+written per axis: 2 rows for H, 3 for B, 5 for K, 7 for L, 4 for M; the center result
+appears once on each axis.
 
-The command only reads direct subdirectories named `k_<digits>`, `l_<digits>`,
-`c_<digits>` under the given directory and recomputes metrics from `settings.json`
+The command only reads direct subdirectories named `h_<digits>`, `b_<digits>`,
+`k_<digits>`, `l_<digits>`, `m_<digits>` under the given directory and recomputes metrics from `settings.json`
 and `musique/state.sqlite3`. Given a copy with a subset of configs, it only writes
 results inside that copy. Summarizing never reads main-table baseline results and
 never modifies the existing result files of a cell.

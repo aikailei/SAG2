@@ -37,7 +37,7 @@ from sag2_controls import (
 
 OUT = ROOT / "output" / "paper-controls"
 DATA = ROOT / "datasets"
-CAPS = ROOT / "results" / "paper" / "request_caps.json"
+CAPS = ROOT / "experiments" / "ablation" / "request_caps.json"
 ENV_FILE = ROOT / ".env"
 ENDPOINT = sag2_common.JEV_ENDPOINT
 MODEL = sag2_common.JEV_MODEL

@@ -1,27 +1,3 @@
-#!/usr/bin/env python3
-"""BGE-Large-EN-v1.5 稠密检索基线：向量写入 Elasticsearch（索引名 bge-large-onepassage-<dataset>），再从 ES 精确检索。
-
-切分：one-passage —— 每条语料就是一个检索单元，文本 = "标题\\n正文"
-（benchmark_data.DatasetLoader.get_docs()，只做完全相同文本的去重，不按字符切块）。
-与 SAG2 主表同一份 dataset/、同一套 gold_docs 匹配，Recall@k / AE@k 口径一致。
-
-每个数据集一个索引：
-    bge-large-onepassage-musique
-    bge-large-onepassage-2wikimultihopqa
-    bge-large-onepassage-hotpotqa
-
-检索：ES script_score + cosineSimilarity，对索引内全部段落算精确余弦（不是 HNSW 近似），取前 10。
-同时用本地缓存向量做一遍 numpy 精确检索作交叉校验，重合率写进 metrics.json。
-
-    uv run --no-sync python experiments/main_results/bge_es_retrieval.py --datasets musique --limit 20   # 冒烟
-    uv run --no-sync python experiments/main_results/bge_es_retrieval.py                              # 三个数据集
-
-输出 output/sag2/main-table-bge-es/<dataset>/：
-  config.json、metrics.json、details.jsonl、search_results.json（供 reader 算 EM/F1）、
-  corpus_emb.npy / question_emb.npy（向量缓存，重跑不重复编码）。
-读仓库根 .env 的 EMBEDDING_BASE_URL / EMBEDDING_MODEL_NAME / EMBEDDING_API_KEY。ES 默认无鉴权。
-"""
-
 from __future__ import annotations
 
 import argparse

@@ -136,8 +136,8 @@ def _env_flag(name: str, default: bool) -> bool:
 def llm_settings(hp: Hyperparameters) -> dict[str, Any]:
     agent = hp.section("agent")
     return {
-        "base_url": _env("LLM_BASE_URL", "https://api.openai.com/v1"),
-        "model": _env("LLM_MODEL", "gpt-6.1-sol"),
+        "base_url": _env("LLM_BASE_URL", "http://localhost:8000/v1"),
+        "model": _env("LLM_MODEL", "Qwen3.6-35B-A3B-FP8"),
         "api": _env("LLM_API", agent.get("api", "responses")),
         "reasoning_effort": _env("LLM_REASONING_EFFORT", agent.get("reasoning_effort", "high")),
         "api_key": _env("LLM_API_KEY") or _env("OPENAI_API_KEY") or "",

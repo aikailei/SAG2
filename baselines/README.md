@@ -4,7 +4,7 @@ Third-party baselines: **adapters only, no upstream source**. `baselines/` conta
 
 | Path | Content |
 |---|---|
-| `adapters/<name>/` | the adapter for one method (see `docs/BASELINES.md` for setup and checkouts) |
+| `adapters/<name>/` | the adapter for one method |
 | `configs/` | `pipeline.yaml` (KiRAG / CIRAG / SAG2 main-table rows), `base.yaml`, `sag2_solo.yaml` |
 | `patches/` | index of the local patches applied to upstream code |
 | `versions.yaml` | pinned upstream URLs, commits and licenses |
@@ -27,5 +27,4 @@ cd baselines/adapters/linearrag && uv venv --python 3.10 && uv sync --frozen
 ```
 
 KiRAG and CIRAG checkouts are gitignored under `adapters/{kirag,cirag}/upstream`; see
-`experiments/main_results/README.md` for the pinned commits and extra data. Details:
-`docs/BASELINES.md`.
+`experiments/main_results/README.md` for the pinned commits and extra data.

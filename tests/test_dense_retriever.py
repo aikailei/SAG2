@@ -1,18 +1,3 @@
-"""第 0 跳换成 ES kNN 稠密检索（--first-stage dense，embedding_JEV 分支）。
-
-四个关注点：
-1. ES id → 本地 chunk id 的映射：常规行、正文自带杂散 ``# `` 前缀的行、对不上的行直接报错；
-2. kNN 检索：embedding 请求体、es kNN 请求体、排除已见片段、命中的是完整 chunk 行；
-3. ``search_sag2`` 的第 0 跳替换：trace 第一条 stage 是 dense、后续轮照旧走扩展检索，
-   JEV 判分输入与 BM25 模式同形；
-4. CLI：config.json 记 first_stage=dense、bm25 模式的 config 不带 dense 字段、
-   ``bm25_metrics`` 一列在 dense 模式下承载第 0 跳 dense 排名。
-
-ES 文档形状按线上 source_chunks 的真实口径造：heading = 文章标题（即本地
-chunks 表的 title 列），content = "# 标题\\n正文"，其中正文就是本地 content 列
-（个别行自带杂散 ``# `` 前缀）。映射按 (title, content) 连接。
-"""
-
 import asyncio
 import json
 

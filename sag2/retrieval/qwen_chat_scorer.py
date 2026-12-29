@@ -1,12 +1,3 @@
-"""用本地 OpenAI 兼容 chat 模型替代 JEV 判分（--scorer qwen-chat）。
-
-每个打分轮次发一个请求，带全部候选，要求模型输出 JSON 对象（candidate_id -> 0~1）。
-state 的构造与 JevClient.score 的 inline 路径保持一致；检索侧不变，trace 的 stage
-名仍叫 ``jev``。解析宽松、失败计数、不重试：解析失败的候选记 0.0。
-mode="rank" 时模型改为输出按优劣排序的候选 id JSON 数组：m 个已列出的 id 中第 i 位得分
-(m-i)/m，未列出的候选记 0.0 并计入解析失败。
-"""
-
 from __future__ import annotations
 
 import copy

@@ -39,5 +39,5 @@ docs/internal/
 docs/archive/
 *.fix-plan.md
 
-# Anonymous package build output (release/build_anonymous_package.py)
+# Local package build output
 /dist/

@@ -125,7 +125,7 @@ baselines:
       expansion_term_limit: 20   # the shared K/L center used by the sweep
       max_hops: 2
       hop2_incoming_cap: 20
-      payload_style: stateful
+      payload_style: inline
       instruction_style: numbered
       criterion: necessity
       name_extractor: regex

@@ -325,7 +325,9 @@ class LocalScorer:
     def __init__(self, engine: "LocalReranker | HttpReranker", directory: Path, protocol: str = "sag2"):
         self.engine, self.directory, self.protocol = engine, directory, protocol
 
-    async def score(self, query: str, candidates: list[dict], evidence: list[dict]):
+    async def score(self, query: str, candidates: list[dict], evidence: list[dict], **_: object):
+        # The local reranker builds its own prompt, so the JEV-only options
+        # (payload_style, instruction_style, criterion, context) are accepted and ignored.
         instruction = CRITERION if self.protocol == "sag2" else STANDARD_INSTRUCTION
         kept = list(evidence) if self.protocol == "sag2" else []
         dropped = 0

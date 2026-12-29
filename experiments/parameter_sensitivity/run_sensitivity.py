@@ -49,8 +49,8 @@ def run_cell(cell: Cell, cells: list[Cell], tolerance: int) -> bool:
     # rows remain terminal, including on the single retry of an incomplete run.
     for attempt in range(1, 3):
         print(
-            f"Running {cell.name} K={cell.seed_k} L={cell.term_limit} "
-            f"C={cell.incoming_cap}, pass {attempt}",
+            f"Running {cell.name} H={cell.max_hops} B={cell.candidate_k} K={cell.seed_k} "
+            f"L={cell.term_limit} M={cell.incoming_cap}, pass {attempt}",
             flush=True,
         )
         code = subprocess.call(

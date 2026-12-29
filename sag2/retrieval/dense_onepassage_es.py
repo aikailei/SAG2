@@ -1,18 +1,3 @@
-"""Agentic 对照工具用的 BGE 稠密检索器：读 Elasticsearch 上的 one-passage 索引。
-
-索引由 experiments/main_results/bge_es_retrieval.py 建好（bge-large-onepassage-<dataset>，
-每条语料一个单元，文本 = "标题\\n正文"，向量 = text-embedding-bge-large-en-v1.5）。
-本类只读不写，和 dense_retriever.DenseRetriever 的 retrieve() 接口一致，
-所以既能给裸 BGE 工具（--agentic-search dense）用，也能作为 search_sag2 的
-hop0_retriever 给 BGE+DM 工具（--agentic-search dense-dm）用。
-
-- 相似度：ES script_score + cosineSimilarity，对索引内全部段落精确计算（不走 HNSW），
-  与主表 BGE 行（bge_es_retrieval.py）同一口径。
-- 查询文本：agent 给的 query 原样送 embedding，不加 instruction 前缀（与主表 BGE 行一致）。
-- ES 段落 → 本地 chunk id：开跑前按完整段落文本（= 本地 chunks.full_doc）建一次
-  一一映射；映射不全直接抛错，不带残缺映射跑分。
-"""
-
 from __future__ import annotations
 
 import asyncio
