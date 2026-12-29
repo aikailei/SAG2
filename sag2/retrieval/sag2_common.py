@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-"""
-离线分析共用：算法参数、索引打开、JEV 客户端、按跳还原指标。
-
-`run_sag2_benchmark.py`、`run_paper_controls.py`、`run_jev_backend_ablation.py` 等脚本共用这里，
-避免各写一份索引参数和「按跳还原 h0/h1/h2」的口径。
-"""
-
 from __future__ import annotations
 
 import os

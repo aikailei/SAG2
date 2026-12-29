@@ -1,24 +1,3 @@
-"""把 BM25-Wins-at-Scale 的语料（parquet 的 text 列）落成 SAG2 能建索引的目录，并核对块数。
-
-做三件事：
-
-1. 按冻结顺序（bedrock + ocean）读 parquet（sha256 必须等于论文固定值），把每篇文档写成
-   ``<out-dir>/documents/<dsid>__<slug>.txt``；文件名沿用官方 EnterpriseRAG-Bench 目录的
-   （SAG2 从文件名取标题），正文换成 parquet 的 text。两个脚手架文档按论文做法 strip 后写到 ``<out-dir>/scaffolds/``。
-2. 用 chunking_wang.count_chunks（1,200 个 o200k token、重叠 100）数每档块数，必须等于
-   ``reference_checks.json`` 的 ``reference_N_chunks``；同时核对 parquet 的 token_len。
-3. 为每档写 ``<out-dir>/tiers/<N>/documents.jsonl``（dsid、path、sha256）和 ``tier.json``，
-   供 ``build_enterprise_index.py --documents-jsonl ... --dataset-dir <out-dir>`` 使用。
-
-``--dataset-dir`` 是官方 EnterpriseRAG-Bench 目录（``documents/``、``scaffolds/``、``questions.jsonl``）：
-文件名（标题来源）取自 ``documents/<dsid>__<slug>.txt``；个别 dsid 在官方目录里有两个文件时，取正文
-（parquet text 去掉首行标题）与 parquet text 一致的那个。questions.jsonl 以软链接放进 out-dir。
-
-注意：SAG2 的 CorpusIndex 会跳过「标题加正文完全相同」的重复文档（1,144 档 1 篇），
-所以 SAG2 索引块数可能比 reference_N_chunks 少这几篇的块数；BM25 一侧不去重。
-本脚本只核对去重前的块数，重复文档数在 tier.json 里单独记 duplicate_documents。
-"""
-
 import argparse
 import gzip
 import hashlib

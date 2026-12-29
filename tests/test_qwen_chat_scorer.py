@@ -1,8 +1,3 @@
-"""qwen-chat 判分（--scorer qwen-chat）：parse_scores 与 QwenChatScorer。
-
-假 chat 服务跑在本地 aiohttp 上：按候选键查规则返回分数，记录每次收到的完整请求体。
-"""
-
 import asyncio
 import contextlib
 import json

@@ -1,21 +1,3 @@
-"""Figure 3 重跑驱动：统一到 BM25-Wins-at-Scale 口径，逐档「建索引 → BM25 → SAG2 检索 → 问答判分」。
-
-口径（与 Figure 3 一致）：
-- 语料：prepare_enterprise_corpus.py 生成的数据集目录（parquet 的 text 列，冻结档位）；
-- 切块：两边都是 1,200 个 o200k token、重叠 100（SAG2 用 wang-o200k-1200-100 策略）；
-- 检索单位：前 k 个片段、不去重；R@5 = 前 5 个片段覆盖的 gold 文档比例；
-- 问答：两边都把前 5 个片段交给 reader（--context chunk --top-k 5），judge 显式 DeepSeek-V4.1-Flash-1017（论文 §4）；
-- SAG2 参数沿用 run_enterprise.py 的 PARAMETERS（K=10、H=2、L=20、inline），并发 10。
-
-每一步都能断点续跑：建索引看 summary.json 的 status，检索靠 run_enterprise.py 的逐题 resume，
-问答靠 enterprise_combined_judge.py 跳过已有的 qst_*.json。
-
-目录：<root>/<N>/{index,evaluation,evaluation_unlabeled,evaluation_paper_bm25,combined/{sag2_k5,paper_bm25_k5}}
-
-冒烟：--smoke 把根目录换成 <root>-smoke，只跑 --limit 题（默认 20），不跑 unlabeled，
-并在检索后打印每次 JEV 请求的平均输入 token（旧切块约 49k；新切块可能到 135k 以上，要确认没超端点上限）。
-"""
-
 import argparse
 import json
 import subprocess
@@ -28,7 +10,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[2]
 NINE = [1144, 2254, 6980, 21614, 42587, 66932, 131876, 259837, 511959]
 POLICY = "wang-o200k-1200-100"
-READER = "Qwen3.6-35B-A3B-FP8"  # 2026-12-03 改为 35B，两边同一 reader
+READER = "Qwen3.6-35B-A3B-FP8"
 JUDGE = "deepseek-v4.1-flash-1017"
 
 

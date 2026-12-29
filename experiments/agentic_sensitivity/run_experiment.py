@@ -1,21 +1,3 @@
-#!/usr/bin/env python3
-"""Run the agentic / IRCoT retrieval-layer sensitivity experiments.
-
-Examples:
-    # 只看配置，不跑
-    python scripts/agentic_sensitivity/run_experiment.py --dry-run
-
-    # 单数据集冒烟（前 20 题），只跑 BM25 与 SAG2
-    python scripts/agentic_sensitivity/run_experiment.py \
-        --datasets musique --methods bm25 sag2 --limit 20
-
-    # 全量：5 种检索 × 2 种 agent × 论文档位
-    python scripts/agentic_sensitivity/run_experiment.py --datasets musique
-
-    # 建库后只建表
-    python scripts/agentic_sensitivity/run_experiment.py --report-only <output_dir>
-"""
-
 from __future__ import annotations
 
 import argparse

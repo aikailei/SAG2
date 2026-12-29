@@ -1,17 +1,3 @@
-"""BM25-Wins-at-Scale 的切块：1,200 个 o200k_base token 一块，相邻重叠 100 token。
-
-与 enterprise_paper_bm25.chunk_body 的切点逐 token 相同（同一个窗口算法），
-所以同一份文本切出的块数必须等于论文 reference_checks.json 里的 reference_N_chunks。
-
-对外接口与 chunking.chunk_document 相同，返回 [{heading, spans, content}]：
-spans 是 Python 字符下标，content == source[start:end]，满足文件入库模式
-「content 必须等于 source_content(source, spans)」的要求。
-
-与 chunk_body 唯一可能的差别：窗口边界落在一个多字节字符的中间时，chunk_body 的
-enc.decode 会在块首/块尾留下 U+FFFD；这里的块把那个字符整个包含进来。企业语料
-几乎全是 ASCII，这类边界极少；test_chunking_wang.py 会逐块比对并统计差异个数。
-"""
-
 import threading
 
 CHUNK_POLICY = "wang-o200k-1200-100"

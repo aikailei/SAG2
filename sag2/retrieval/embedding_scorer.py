@@ -1,11 +1,3 @@
-"""用 BGE embedding 的余弦相似度替代 JEV 判分（--scorer embedding）。
-
-query 与候选各自过 embedding，余弦相似度直接当 jev_score（clamp 到 [0,1]，
-不重标定）。检索侧不变，trace 的 stage 名仍叫 ``jev``。候选文本 = 标题 +
-换行 + 正文。服务端单条输入上限 512 token：候选超 500 token 只截正文、保留标题，
-query 超限同样截断。
-"""
-
 from __future__ import annotations
 
 import asyncio
